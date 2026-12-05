@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  WattPlan - Données de démonstration au format XML
+  ============================================================================
+  Ce document illustre le modèle de données du projet :
+    - 3 foyers avec leurs appareils et leur source de secours (batterie,
+      groupe électrogène ou aucune) ;
+    - un journal des coupures déclarées (date, heure, quartier, durée).
+
+  Il est conforme au schéma wattplan.xsd (même dossier).
+  Pour le vérifier : la classe tn.wattplan.commun.DemoXML le fait avec JAXP.
+-->
+<wattplan version="1.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="wattplan.xsd">
+
+    <!-- ================= FOYER 1 : batterie ================= -->
+    <foyer id="F1" ville="Sfax">
+        <nom>Famille Khabou</nom>
+
+        <appareil id="A1" priorite="1">
+            <nom>Réfrigérateur</nom>
+            <puissanceW>150</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>24</heuresParJour>
+        </appareil>
+
+        <appareil id="A2" priorite="1">
+            <nom>Éclairage LED</nom>
+            <puissanceW>10</puissanceW>
+            <quantite>6</quantite>
+            <heuresParJour>5</heuresParJour>
+        </appareil>
+
+        <appareil id="A3" priorite="2">
+            <nom>Ventilateur</nom>
+            <puissanceW>45</puissanceW>
+            <quantite>2</quantite>
+            <heuresParJour>8</heuresParJour>
+        </appareil>
+
+        <appareil id="A4" priorite="2">
+            <nom>Box internet</nom>
+            <puissanceW>12</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>24</heuresParJour>
+        </appareil>
+
+        <appareil id="A5" priorite="3">
+            <nom>Téléviseur</nom>
+            <puissanceW>90</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>4</heuresParJour>
+        </appareil>
+
+        <appareil id="A6" priorite="3">
+            <nom>Machine à laver</nom>
+            <puissanceW>2000</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>1</heuresParJour>
+        </appareil>
+
+        <sourceSecours type="BATTERIE">
+            <reserveMaxKwh>5.0</reserveMaxKwh>
+            <reserveActuelleKwh>4.2</reserveActuelleKwh>
+            <rendementPourcent>92</rendementPourcent>
+            <puissanceChargeurKw>1.2</puissanceChargeurKw>
+        </sourceSecours>
+    </foyer>
+
+    <!-- ================= FOYER 2 : groupe électrogène ================= -->
+    <foyer id="F2" ville="Sfax">
+        <nom>Famille Lamouchi</nom>
+
+        <appareil id="A7" priorite="1">
+            <nom>Réfrigérateur</nom>
+            <puissanceW>200</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>24</heuresParJour>
+        </appareil>
+
+        <appareil id="A8" priorite="1">
+            <nom>Pompe à eau</nom>
+            <puissanceW>750</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>2</heuresParJour>
+        </appareil>
+
+        <appareil id="A9" priorite="2">
+            <nom>Climatiseur</nom>
+            <puissanceW>1200</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>6</heuresParJour>
+        </appareil>
+
+        <appareil id="A10" priorite="3">
+            <nom>Fer à repasser</nom>
+            <puissanceW>1000</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>1</heuresParJour>
+        </appareil>
+
+        <sourceSecours type="GROUPE">
+            <capaciteReservoirLitres>20.0</capaciteReservoirLitres>
+            <reserveActuellePourcent>80</reserveActuellePourcent>
+            <consommationLitresHeure>1.5</consommationLitresHeure>
+            <puissanceNominaleKw>3.0</puissanceNominaleKw>
+        </sourceSecours>
+    </foyer>
+
+    <!-- ================= FOYER 3 : aucune source de secours ================= -->
+    <foyer id="F3" ville="Sfax">
+        <nom>Famille Trabelsi</nom>
+
+        <appareil id="A11" priorite="1">
+            <nom>Réfrigérateur</nom>
+            <puissanceW>120</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>24</heuresParJour>
+        </appareil>
+
+        <appareil id="A12" priorite="2">
+            <nom>Ventilateur</nom>
+            <puissanceW>60</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>8</heuresParJour>
+        </appareil>
+
+        <appareil id="A13" priorite="3">
+            <nom>Téléviseur</nom>
+            <puissanceW>80</puissanceW>
+            <quantite>1</quantite>
+            <heuresParJour>5</heuresParJour>
+        </appareil>
+
+        <sourceSecours type="AUCUNE">
+            <reserveMaxKwh>0</reserveMaxKwh>
+            <reserveActuelleKwh>0</reserveActuelleKwh>
+            <rendementPourcent>100</rendementPourcent>
+        </sourceSecours>
+    </foyer>
+
+    <!-- ================= JOURNAL DES COUPURES DÉCLARÉES ================= -->
+    <journalCoupures>
+        <coupure id="C1" foyerRef="F1">
+            <dateCoupure>2026-11-18</dateCoupure>
+            <heureDebut>07:00:00</heureDebut>
+            <quartier>Sahloul</quartier>
+            <dureeMinutes>120</dureeMinutes>
+            <reprisesDansJournee>2</reprisesDansJournee>
+            <commentaire>Deux heures de coupure le matin après une reprise d'une heure.</commentaire>
+        </coupure>
+
+        <coupure id="C2" foyerRef="F1">
+            <dateCoupure>2026-11-19</dateCoupure>
+            <heureDebut>18:30:00</heureDebut>
+            <quartier>Sahloul</quartier>
+            <dureeMinutes>180</dureeMinutes>
+            <reprisesDansJournee>1</reprisesDansJournee>
+            <commentaire>Coupure du soir, le courant est revenu une seule fois.</commentaire>
+        </coupure>
+
+        <coupure id="C3" foyerRef="F2">
+            <dateCoupure>2026-11-19</dateCoupure>
+            <heureDebut>14:00:00</heureDebut>
+            <quartier>Sakiet Ezzit</quartier>
+            <dureeMinutes>240</dureeMinutes>
+            <reprisesDansJournee>0</reprisesDansJournee>
+        </coupure>
+
+        <coupure id="C4" foyerRef="F2">
+            <dateCoupure>2026-11-20</dateCoupure>
+            <heureDebut>09:15:00</heureDebut>
+            <quartier>Sakiet Ezzit</quartier>
+            <dureeMinutes>90</dureeMinutes>
+            <reprisesDansJournee>3</reprisesDansJournee>
+            <commentaire>Trois reprises très courtes, moins d'une heure chaque fois.</commentaire>
+        </coupure>
+
+        <coupure id="C5" foyerRef="F3">
+            <dateCoupure>2026-11-21</dateCoupure>
+            <heureDebut>20:00:00</heureDebut>
+            <quartier>El Ain</quartier>
+            <dureeMinutes>150</dureeMinutes>
+            <reprisesDansJournee>1</reprisesDansJournee>
+            <commentaire>Pas de source de secours : soirée sans électricité.</commentaire>
+        </coupure>
+
+        <coupure id="C6" foyerRef="F1">
+            <dateCoupure>2026-11-22</dateCoupure>
+            <heureDebut>12:00:00</heureDebut>
+            <quartier>Sahloul</quartier>
+            <dureeMinutes>60</dureeMinutes>
+            <reprisesDansJournee>4</reprisesDansJournee>
+            <commentaire>Quatre coupures courtes à midi.</commentaire>
+        </coupure>
+    </journalCoupures>
+</wattplan>

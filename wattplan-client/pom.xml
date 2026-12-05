@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Module "client" : l'interface graphique Swing (remplace la console)
+  et les clients des services web.
+    - ui/FenetrePrincipale : fenêtre Swing avec 5 onglets
+    - rest/ClientREST      : appels HTTP vers le service REST (Jersey Client)
+    - soap/ClientSOAP      : appels SOAP via le proxy généré à partir du WSDL (wsimport)
+  Launch : mvn -pl wattplan-client exec:java
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.wattplan</groupId>
+        <artifactId>wattplan</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>wattplan-client</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>tn.wattplan</groupId>
+            <artifactId>wattplan-commun</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Client HTTP REST (Jersey) + JSON -->
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-binding</artifactId>
+        </dependency>
+
+        <!-- Client SOAP : jakarta.xml.ws + JAXB (classes générées depuis le WSDL) -->
+        <dependency>
+            <groupId>jakarta.xml.ws</groupId>
+            <artifactId>jakarta.xml.ws-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.jws</groupId>
+            <artifactId>jakarta.jws-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.xml.ws</groupId>
+            <artifactId>jaxws-rt</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+        <!-- Outil wsimport, utilisé par le profil "client-soap" -->
+        <dependency>
+            <groupId>com.sun.xml.ws</groupId>
+            <artifactId>jaxws-tools</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+              Génération du proxy SOAP à partir du WSDL (wsimport).
+              Le WSDL est lu localement (docs/wsdl/ServiceSimulation.wsdl) : la
+              compilation fonctionne donc SANS serveur SOAP démarré. Le proxy
+              pointe vers http://localhost:8686/wattplan, l'adresse du service
+              publié par le module wattplan-soap.
+              Relancer la génération après tout changement du service :
+                mvn -pl wattplan-client generate-sources
+            -->
+            <plugin>
+                <groupId>com.sun.xml.ws</groupId>
+                <artifactId>jaxws-maven-plugin</artifactId>
+                <version>4.0.2</version>
+                <executions>
+                    <execution>
+                        <id>proxy-soap-depuis-wsdl-local</id>
+                        <goals>
+                            <goal>wsimport</goal>
+                        </goals>
+                        <phase>generate-sources</phase>
+                        <configuration>
+                            <wsdlFiles>
+                                <wsdlFile>${project.basedir}/../docs/wsdl/ServiceSimulation.wsdl</wsdlFile>
+                            </wsdlFiles>
+                            <packageName>tn.wattplan.client.generated</packageName>
+                            <wsdlLocation>http://localhost:8686/wattplan?wsdl</wsdlLocation>
+                            <keep>true</keep>
+                            <xnocompile>false</xnocompile>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Lancement de l'interface graphique :  mvn exec:java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>tn.wattplan.client.ui.Lanceur</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+          Profil facultatif : régénère le proxy directement depuis le SERVEUR
+          (le serveur SOAP doit être démarré). Utile pour vérifier que le WSDL
+          publié est bien celui utilisé pour générer les classes.
+            mvn -pl wattplan-client -Pclient-soap generate-sources
+        -->
+        <profile>
+            <id>client-soap</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.sun.xml.ws</groupId>
+                        <artifactId>jaxws-maven-plugin</artifactId>
+                        <version>4.0.2</version>
+                        <executions>
+                            <execution>
+                                <id>proxy-soap-depuis-service-live</id>
+                                <goals>
+                                    <goal>wsimport</goal>
+                                </goals>
+                                <configuration>
+                                    <packageName>tn.wattplan.client.generated</packageName>
+                                    <wsdlUrls>
+                                        <wsdlUrl>http://localhost:8686/wattplan?wsdl</wsdlUrl>
+                                    </wsdlUrls>
+                                    <keep>true</keep>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

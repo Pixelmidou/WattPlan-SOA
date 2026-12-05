@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fichier web.xml minimal pour Tomcat 10.1+.
+  L'activation de JAX-RS se fait par l'annotation @ApplicationPath("/api")
+  de la classe RestApplication (voir cours "REST : implémentation avec JAX-RS").
+  Ce fichier sert seulement à déclarer la version de servlet utilisée.
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>WattPlan REST</display-name>
+
+</web-app>

@@ -1,0 +1,165 @@
+================================================================================
+ WattPlan - Requêtes XPath sur foyer-exemple.xml
+ Faculté des Sciences de Sfax - LSI3 - Architecture SOA et services web
+================================================================================
+Ces requêtes sont exécutées dans l'application par la classe
+tn.wattplan.commun.DemoXML (JAXP : XPathFactory + XPathExpression, comme au TP1).
+Lancer la démonstration :  java -cp ... tn.wattplan.commun.DemoXML
+--------------------------------------------------------------------------------
+
+
+1. Lister les noms des foyers
+--------------------------------------------------------------------------------
+   Expression : /wattplan/foyer/nom
+   Résultat attendu :
+     Famille Khabou
+     Famille Lamouchi
+     Famille Trabelsi
+   Explication : chemin absolu, / = racine du document, puis foyer, puis nom.
+
+
+2. Trouver le foyer dont l'attribut id vaut "F1"
+--------------------------------------------------------------------------------
+   Expression : /wattplan/foyer[@id='F1']/nom
+   Résultat attendu : Famille Khabou
+   Explication : [@id='F1'] est un prédicat sur l'attribut id.
+
+
+3. Lister les appareils indispensables (priorité 1) de tous les foyers
+--------------------------------------------------------------------------------
+   Expression : //appareil[@priorite='1']/nom
+   Résultat attendu :
+     Réfrigérateur
+     Éclairage LED
+     Réfrigérateur
+     Pompe à eau
+     Réfrigérateur
+   Explication : // = n'importe où dans le document.
+
+
+4. Lister les appareils du foyer F2
+--------------------------------------------------------------------------------
+   Expression : /wattplan/foyer[@id='F2']/appareil/nom
+   Résultat attendu : Réfrigérateur, Pompe à eau, Climatiseur, Fer à repasser
+
+
+5. Compter le nombre d'appareils du document
+--------------------------------------------------------------------------------
+   Expression : count(//appareil)
+   Résultat attendu : 13
+   Explication : la fonction count() renvoie un nombre (voir executerNombre()).
+
+
+6. Calculer la puissance totale (en W) des appareils d'un foyer,
+   en tenant compte de la quantité
+--------------------------------------------------------------------------------
+   Expression : sum(/wattplan/foyer[@id='F1']/appareil/puissanceW)
+   Résultat attendu : 2307 (150 + 10 + 45 + 12 + 90 + 2000)
+   Remarque : cette somme simple ne multiplie pas par la quantité.
+               Pour la quantité, on fait le calcul en Java sur les valeurs
+               renvoyées par //appareil[quantite>1].
+
+
+7. Trouver les appareils qui consomment plus de 700 W
+--------------------------------------------------------------------------------
+   Expression : //appareil[puissanceW > 700]/nom
+   Résultat attendu : Machine à laver, Pompe à eau, Climatiseur, Fer à repasser
+   (l'ordre suit celui du document : F1 avant F2)
+   Explication : prédicat numérique [puissanceW > 700].
+
+
+8. Lister les appareils avec plusieurs exemplaires (quantité > 1)
+--------------------------------------------------------------------------------
+   Expression : //appareil[quantite > 1]/nom
+   Résultat attendu : Éclairage LED, Ventilateur
+   (l'éclairage existe chez F1 ; le ventilateur existe chez F1 et F2)
+
+
+9. Trouver les foyers qui possèdent une batterie
+--------------------------------------------------------------------------------
+   Expression : /wattplan/foyer[sourceSecours/@type='BATTERIE']/nom
+   Résultat attendu : Famille Khabou
+
+
+10. Trouver les foyers SANS source de secours
+--------------------------------------------------------------------------------
+   Expression : /wattplan/foyer[sourceSecours/@type='AUCUNE']/nom
+   Résultat attendu : Famille Trabelsi
+
+
+11. Lister les quartiers concernés par les coupures (sans doublon)
+--------------------------------------------------------------------------------
+   Expression : distinct-values(/wattplan/journalCoupures/coupure/quartier)
+   Résultat attendu : Sahloul, Sakiet Ezzit, El Ain
+   Remarque : distinct-values() est une fonction XPath 2.0 ; si le moteur
+              utilisé est XPath 1.0 (cas de JAXP), on obtient les valeurs
+              répétées. La classe DemoXML traite les doublons en Java.
+
+
+12. Somme des durées des coupures déclarées (en minutes)
+--------------------------------------------------------------------------------
+   Expression : sum(//coupure/dureeMinutes)
+   Résultat attendu : 840 (120 + 180 + 240 + 90 + 150 + 60)
+
+
+13. Coupures de plus de 2 heures (120 minutes)
+--------------------------------------------------------------------------------
+   Expression : //coupure[dureeMinutes > 120]/quartier
+   Résultat attendu : Sahloul, Sakiet Ezzit, El Ain
+   (C2 = 180 min, C3 = 240 min et C5 = 150 min dépassent 120 min)
+
+
+14. Coupures du foyer F1 avec leur durée
+--------------------------------------------------------------------------------
+   Expression : //coupure[@foyerRef='F1']/dureeMinutes
+   Résultat attendu : 120, 180, 60
+
+
+15. Les noms d'appareils qui contiennent la lettre "é" (fonction contains)
+--------------------------------------------------------------------------------
+   Expression : //appareil[contains(nom, 'é')]/nom
+   Résultat attendu : Réfrigérateur (x3), Téléviseur (x2)
+   Remarque : "Éclairage" commence par un É majuscule, non trouvé par 'é' minuscule.
+
+
+16. Le nom du dernier appareil du foyer F1
+--------------------------------------------------------------------------------
+   Expression : //foyer[@id='F1']/appareil[last()]/nom
+   Résultat attendu : Machine à laver
+
+
+17. Le premier foyer du document
+--------------------------------------------------------------------------------
+   Expression : /wattplan/foyer[1]/nom
+   Résultat attendu : Famille Khabou
+
+
+18. Les commentaires de coupures présents (élément optionnel)
+--------------------------------------------------------------------------------
+   Expression : //coupure[commentaire]/commentaire
+   Résultat attendu : 4 commentaires (les coupures C3 n'en a pas)
+
+
+19. Vérification de cohérence : coupures qui référencent un foyer inexistant
+--------------------------------------------------------------------------------
+   Expression : //coupure[not(@foyerRef = /wattplan/foyer/@id)]
+   Résultat attendu : aucun nœud
+   Explication : not() + comparaison avec tous les ids de foyers.
+
+
+20. Puissance totale demandée par les appareils P1 du foyer F1
+--------------------------------------------------------------------------------
+   Expression : sum(//foyer[@id='F1']/appareil[@priorite='1']/puissanceW)
+   Résultat attendu : 210 (150 + 60 pour les 6 ampoules à 10 W non multipliées)
+   Remarque : le multiplicateur "quantite" est appliqué côté Java
+              (voir le calcul du moteur de simulation).
+
+
+================================================================================
+ Exemples d'expressions XPath utilisables dans l'interface graphique
+ (onglet "XML & XPath" de WattPlan) :
+   /wattplan/foyer/nom
+   //appareil[@priorite='1']/nom
+   count(//appareil)
+   //foyer[sourceSecours/@type='BATTERIE']/nom
+================================================================================

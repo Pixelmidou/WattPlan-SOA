@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide de tournage — vidéo WattPlan (3 minutes)</title>
+<style>
+  @page {
+    size: A4; margin: 20mm 17mm 18mm 17mm;
+    @top-left  { content: "WattPlan · guide de tournage de la vidéo"; font-family: "DejaVu Sans"; font-size: 7.4pt; color: #8b9a92; }
+    @top-right { content: "durée cible : 3 min 00 s"; font-family: "DejaVu Sans"; font-size: 7.4pt; color: #8b9a92; }
+    @bottom-left  { content: "LSI3 · Faculté des Sciences de Sfax · 2026-2027"; font-family: "DejaVu Sans"; font-size: 7.4pt; color: #8b9a92; }
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans"; font-size: 7.4pt; color: #8b9a92; }
+  }
+  @page couverture {
+    margin: 0;
+    @top-left { content: ""; } @top-right { content: ""; }
+    @bottom-left { content: ""; } @bottom-right { content: ""; }
+  }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.2pt; line-height: 1.48; color: #1d2b23; }
+
+  /* ---------- Couverture ---------- */
+  .cv { page: couverture; height: 297mm; position: relative; page-break-after: always; }
+  .cv .haut { background: #123a2a; color: #fff; padding: 26mm 20mm 16mm 20mm; height: 118mm; }
+  .cv .surtitre { font-size: 8.4pt; letter-spacing: 2.6px; color: #8fc0a4; text-transform: uppercase; }
+  .cv h1 { font-size: 30pt; line-height: 1.1; margin: 7mm 0 0 0; color: #fff; letter-spacing: -.6px; }
+  .cv .filet { width: 34mm; height: 2.2mm; background: #c07a2e; margin: 8mm 0 6mm 0; }
+  .cv .sous { font-size: 11.2pt; color: #d7e6dc; line-height: 1.45; }
+  .cv .bas { padding: 12mm 20mm 0 20mm; }
+  .cv .chiffres { width: 100%; border-collapse: collapse; }
+  .cv .chiffres td { width: 25%; padding: 0 4mm 0 0; vertical-align: top; border: none; background: none; }
+  .cv .chiffres .n { font-size: 21pt; color: #1c6b46; font-weight: bold; line-height: 1; }
+  .cv .chiffres .l { font-size: 7.8pt; color: #5c6f64; margin-top: 2mm; line-height: 1.35; }
+  .cv .pied { position: absolute; bottom: 16mm; left: 20mm; right: 20mm;
+              border-top: .6pt solid #d5e0d8; padding-top: 4mm; font-size: 8pt; color: #6b7d72; }
+
+  /* ---------- Titres ---------- */
+  h1.ch { font-size: 15.5pt; color: #123a2a; margin: 0 0 3mm 0; padding-bottom: 2.4mm;
+          border-bottom: 1.6pt solid #1c6b46; page-break-before: always; page-break-after: avoid; }
+  h1.ch .num { color: #c07a2e; margin-right: 3mm; }
+  h1.ch.nb { page-break-before: avoid; }
+  h2 { font-size: 10.6pt; color: #1c6b46; margin: 6mm 0 2mm 0; page-break-after: avoid; }
+  h2::before { content: ""; display: inline-block; width: 3mm; height: 3mm; background: #c07a2e; margin-right: 2.2mm; vertical-align: .2mm; }
+  p { margin: 0 0 2.4mm 0; }
+  p.chapo { font-size: 9.8pt; color: #3e5147; border-left: 2.6pt solid #c07a2e; padding-left: 4mm; margin-bottom: 4.5mm; }
+  b { color: #123a2a; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 7.9pt; background: #eef3ef; color: #164a33; padding: 0 1.1mm; }
+  ul { margin: 0 0 2.6mm 0; padding-left: 4.6mm; }
+  li { margin-bottom: .9mm; }
+
+  /* ---------- Tableaux ---------- */
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm 0; font-size: 8.3pt; page-break-inside: avoid; }
+  th { background: #123a2a; color: #fff; text-align: left; padding: 1.9mm 2.2mm; font-size: 8pt; }
+  td { padding: 1.7mm 2.2mm; border-bottom: .5pt solid #dde5df; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f9f7; }
+  td.t { font-family: "DejaVu Sans Mono", monospace; font-size: 7.8pt; white-space: nowrap; color: #164a33; }
+  td.c { text-align: center; }
+
+  /* ---------- Frise des séquences ---------- */
+  .frise { width: 100%; border-collapse: collapse; margin: 3mm 0 1mm 0; }
+  .frise td { border: none; background: none; padding: 0; height: 11mm; color: #fff; font-size: 7.2pt;
+              text-align: center; vertical-align: middle; font-weight: bold; }
+  .frise .s1 { background: #123a2a; } .frise .s2 { background: #1c6b46; }
+  .frise .s3 { background: #2f5d8a; } .frise .s4 { background: #c07a2e; }
+  .frise .s5 { background: #164a33; } .frise .s6 { background: #3f7a5c; }
+  .frise .s7 { background: #7d5a2a; } .frise .s8 { background: #5c6f64; }
+  .legende-frise { font-size: 7.4pt; color: #6b7d72; margin: 0 0 5mm 0; }
+
+  /* ---------- Cartes de séquence ---------- */
+  .carte { border: .6pt solid #dde5df; border-left: 3pt solid #1c6b46; margin: 0 0 4.5mm 0;
+           page-break-inside: avoid; }
+  .carte .entete { background: #f2f7f4; padding: 2.2mm 3mm; border-bottom: .6pt solid #dde5df; }
+  .carte .entete .temps { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; color: #123a2a; font-weight: bold; }
+  .carte .entete .duree { float: right; font-size: 7.8pt; color: #8a5a1c; background: #fbeedd;
+                          padding: .6mm 2.2mm; border-radius: 1px; }
+  .carte .entete .titre { font-size: 10pt; color: #123a2a; font-weight: bold; margin-top: 1mm; }
+  .carte .corps { padding: 2.6mm 3mm 1mm 3mm; }
+  .carte .col { width: 50%; vertical-align: top; }
+  .carte table.interne { margin: 0; font-size: 8.2pt; }
+  .carte table.interne td { border: none; background: none; padding: 0 3mm 0 0; vertical-align: top; }
+  .etq { font-size: 7.2pt; letter-spacing: 1.2px; text-transform: uppercase; color: #1c6b46;
+         font-weight: bold; display: block; margin-bottom: 1.2mm; }
+  .etq.ecran { color: #2f5d8a; }
+  .dit { font-style: italic; color: #24332b; border-left: 2pt solid #c07a2e; padding-left: 2.6mm; }
+  .astuce { background: #f6f9f7; border-left: 2.4pt solid #2f5d8a; padding: 2mm 3mm; margin: 2.4mm 0 1mm 0;
+            font-size: 8.1pt; }
+  .astuce b { color: #2f5d8a; }
+
+  .note, .alerte { padding: 2.6mm 3.4mm; margin: 3mm 0 4mm 0; font-size: 8.6pt; page-break-inside: avoid; }
+  .note { background: #f2f7f4; border-left: 2.6pt solid #1c6b46; }
+  .alerte { background: #fdf3e7; border-left: 2.6pt solid #c07a2e; }
+
+  .cases li { list-style: none; margin-left: -4.6mm; }
+  .cases li::before { content: "\2610"; font-size: 10pt; color: #1c6b46; margin-right: 2mm; }
+
+  .fig { text-align: center; margin: 3mm 0 2mm 0; }
+  .fig img { width: 86%; border: .6pt solid #dde5df; }
+  .fig .leg { font-size: 7.8pt; color: #5c6f64; margin-top: 2mm; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COUVERTURE ============================ -->
+<div class="cv">
+  <div class="haut">
+    <div class="surtitre">Livrable 4 · vidéo explicative</div>
+    <h1>Guide de tournage<br>de la vidéo WattPlan</h1>
+    <div class="filet"></div>
+    <div class="sous">
+      Architecture logicielle et justification des choix technologiques,<br>
+      expliquées en <b style="color:#fff">3 minutes</b> — plan minuté, image par image,<br>
+      avec le texte exact à prononcer.
+    </div>
+  </div>
+  <div class="bas">
+    <table class="chiffres">
+      <tr>
+        <td><div class="n">3:00</div><div class="l">durée maximale<br>de la vidéo</div></td>
+        <td><div class="n">8</div><div class="l">séquences minutées<br>à la seconde</div></td>
+        <td><div class="n">4</div><div class="l">modules Maven<br>à l'écran</div></td>
+        <td><div class="n">390</div><div class="l">mots de voix off<br>≈ 2 min 40 de parole</div></td>
+      </tr>
+    </table>
+    <h2 style="margin-top:9mm">Ce que contient ce guide</h2>
+    <table style="font-size:8.6pt;margin-bottom:2mm">
+      <tr><td style="width:6%;font-weight:bold;color:#c07a2e">1</td><td style="width:47%">Le plan en un coup d'œil — frise des 8 séquences <span style="color:#8b9a92">p. 2</span></td><td style="width:6%;font-weight:bold;color:#c07a2e">4</td><td>Contrôle avant l'envoi <span style="color:#8b9a92">p. 6</span></td></tr>
+      <tr><td style="font-weight:bold;color:#c07a2e">2</td><td>Avant d'appuyer sur « Enregistrer » <span style="color:#8b9a92">p. 3</span></td><td style="font-weight:bold;color:#c07a2e">5</td><td>Justifier chaque choix en une phrase <span style="color:#8b9a92">p. 7</span></td></tr>
+      <tr><td style="font-weight:bold;color:#c07a2e">3</td><td>Les séquences, mot pour mot <span style="color:#8b9a92">p. 4</span></td><td style="font-weight:bold;color:#c07a2e">6</td><td>L'architecture en une image <span style="color:#8b9a92">p. 8</span></td></tr>
+    </table>
+    <div class="note" style="margin-top:5mm">
+      <b>Comment utiliser ce guide.</b> La colonne <i>« Je dis »</i> se lit telle quelle : le texte est
+      calibré pour tenir dans le temps indiqué (≈ 145 mots par minute). La colonne
+      <i>« À l'écran »</i> décrit exactement ce qui doit être filmé. Tout est prêt dans le projet :
+      aucune manipulation à improviser pendant l'enregistrement.
+    </div>
+  </div>
+  <div class="pied">Projet WattPlan — simulateur de réserve d'énergie pendant les coupures · LSI3, Faculté des Sciences de Sfax · 2026-2027</div>
+</div>
+
+<!-- ============================ 1. PLAN ============================ -->
+<h1 class="ch">Le plan en un coup d'œil</h1>
+<p class="chapo">Huit séquences, 180 secondes. L'architecture occupe le premier tiers : c'est ce que
+la grille d'évaluation demande d'expliquer et de justifier. La démonstration vient ensuite comme
+preuve, jamais comme sujet principal.</p>
+
+<table class="frise">
+  <tr>
+    <td class="s1" style="width:6.7%">1</td>
+    <td class="s2" style="width:11.1%">2</td>
+    <td class="s3" style="width:18.3%">3 · architecture</td>
+    <td class="s4" style="width:16.7%">4 · choix</td>
+    <td class="s5" style="width:12.8%">5</td>
+    <td class="s6" style="width:15%">6</td>
+    <td class="s7" style="width:13.9%">7</td>
+    <td class="s8" style="width:5.5%">8</td>
+  </tr>
+</table>
+<p class="legende-frise">Chaque bloc est proportionnel à sa durée réelle. Total : 12 + 20 + 33 + 30 + 23 + 27 + 25 + 10 = 180 s.</p>
+
+<table>
+  <tr><th style="width:17%">Temps</th><th style="width:9%">Durée</th><th style="width:32%">Séquence</th><th>Ce qui doit être à l'écran</th></tr>
+  <tr><td class="t">0:00 – 0:12</td><td class="c">12 s</td><td>Accroche et sujet</td><td>Diapositive de titre (nom du projet, binôme, filière)</td></tr>
+  <tr><td class="t">0:12 – 0:32</td><td class="c">20 s</td><td>Le problème résolu</td><td>Schéma simple : 1 h de courant / 2 h de coupure, batterie, groupe</td></tr>
+  <tr><td class="t">0:32 – 1:05</td><td class="c">33 s</td><td><b>Architecture logicielle</b></td><td><code>docs/architecture.svg</code> en plein écran</td></tr>
+  <tr><td class="t">1:05 – 1:35</td><td class="c">30 s</td><td><b>Justification des choix</b></td><td>Tableau SOAP / REST, puis le <code>pom.xml</code> racine</td></tr>
+  <tr><td class="t">1:35 – 1:58</td><td class="c">23 s</td><td>Démonstration SOAP</td><td>SoapUI (ou curl) : requête <code>simuler</code>, puis le Fault</td></tr>
+  <tr><td class="t">1:58 – 2:25</td><td class="c">27 s</td><td>Démonstration REST + interface</td><td>Postman <code>POST /simulation</code>, puis l'onglet Simulation</td></tr>
+  <tr><td class="t">2:25 – 2:50</td><td class="c">25 s</td><td>Cohérence et qualité</td><td>XML/XSD/XPath validés, tests JUnit 9/9</td></tr>
+  <tr><td class="t">2:50 – 3:00</td><td class="c">10 s</td><td>Conclusion et limites</td><td>Diapositive finale : 3 chiffres clés + réserve</td></tr>
+</table>
+
+<div class="note">
+  <b>La règle d'or.</b> Une séquence = une idée. Si vous dépassez, coupez dans la séquence 7, jamais
+  dans les séquences 3 et 4 : ce sont elles qui sont notées sur l'architecture et la justification.
+  Le texte ci-dessous est déjà à la bonne longueur ; le lire sans accélérer suffit à tenir 3 minutes.
+</div>
+
+<div class="note" style="margin-top:6mm">
+  <b>Ce que la grille écoute, et où cela se joue.</b> Architecture orientée services : séquences 3 et 4.
+  Justification des choix : séquence 4. Contrat SOAP et erreurs normalisées : séquences 3 et 5.
+  Ressources REST et codes de statut : séquences 3 et 6. XML, XSD, XPath et tests : séquence 7.
+  Tout le reste — introduction, conclusion — sert seulement à rendre la vidéo regardable.
+</div>
+
+<!-- ============================ 2. PRÉPARATION ============================ -->
+<h1 class="ch">Avant d'appuyer sur « Enregistrer »</h1>
+<p class="chapo">Cinq minutes de préparation évitent dix minutes de « ah, attends, je relance ».
+Tout ce qui suit se fait avant le premier enregistrement, dans cet ordre.</p>
+
+<h2>1. Lancer les trois configurations</h2>
+<pre style="font-family:'DejaVu Sans Mono';font-size:7.6pt;background:#f7f9f7;border-left:2.6pt solid #1c6b46;padding:3mm;margin:0 0 4mm 0"># 1. dans IntelliJ : panneau Maven -> install (une seule fois)
+
+# 2. configuration « 1 - Service SOAP »          -> port 8686
+# 3. configuration « 2 - Service REST »          -> port 8080 (Tomcat embarqué)
+# 4. configuration « 3 - Interface WattPlan »    -> fenêtre Swing
+
+# Base de données : SQLite, aucun serveur à démarrer.
+# Le fichier wattplan.db est créé et rempli au premier lancement du REST.</pre>
+
+<h2>2. Ouvrir les cinq fenêtres de la démonstration</h2>
+<table>
+  <tr><th style="width:22%">Fenêtre</th><th style="width:44%">Adresse / fichier</th><th>Ce qu'on vérifie une fois</th></tr>
+  <tr><td>Navigateur — WSDL</td><td class="t">localhost:8686/wattplan?wsdl</td><td>La page du contrat s'affiche (blocs <i>types</i>, <i>binding</i>)</td></tr>
+  <tr><td>Navigateur — REST</td><td class="t">localhost:8080/wattplan-rest/api/foyers</td><td>Le JSON des foyers s'affiche</td></tr>
+  <tr><td>SoapUI</td><td><code>docs/soap/projet-soapui.xml</code></td><td>Requête <code>simuler</code> prête, réponse 3.84</td></tr>
+  <tr><td>Postman</td><td><code>docs/rest/WattPlan.postman_collection.json</code></td><td><code>POST /simulation</code> prête, réponse 200</td></tr>
+  <tr><td>Interface WattPlan</td><td>configuration « 3 - Interface WattPlan »</td><td>Onglet « Foyers &amp; appareils », foyer Khabou sélectionné</td></tr>
+</table>
+
+<h2>3. Régler l'image et le son</h2>
+<table>
+  <tr><th style="width:30%">Point</th><th>Réglage recommandé et raison</th></tr>
+  <tr><td>Résolution</td><td>1920 × 1080, fenêtres agrandies. Aucune police en dessous de 14 px à l'écran : le correcteur doit lire sans zoomer.</td></tr>
+  <tr><td>Fenêtres parasites</td><td>Fermer messagerie et notifications ; masquer la barre des tâches ; un seul écran filmé.</td></tr>
+  <tr><td>Curseur</td><td>Visible, déplacements lents. Il sert de guide pour le regard.</td></tr>
+  <tr><td>Voix</td><td>Casque micro, pièce sans écho, débit régulier. S'enregistrer 20 secondes pour tester le niveau.</td></tr>
+  <tr><td>Montage</td><td>Coupes franches entre séquences ; pas de musique par-dessus la voix ; sous-titres facultatifs.</td></tr>
+</table>
+
+<div class="alerte">
+  <b>Plan B si un service ne répond pas.</b> Ne réparez pas en direct : coupez, utilisez la capture
+  correspondante dans <code>docs/captures/</code> (terminal SOAP, terminal REST, interface) et dites la
+  même phrase. La vidéo doit rester fluide ; le montage justifiera la capture.
+</div>
+
+<!-- ============================ 3. SÉQUENCES 1-3 ============================ -->
+<h1 class="ch">Les séquences, mot pour mot</h1>
+<p class="chapo">Chaque carte donne le temps, la durée, ce qui est filmé et le texte exact.
+Les valeurs citées sont celles du projet : ne pas les modifier.</p>
+
+<div class="carte">
+  <div class="entete">
+    <span class="duree">12 s · 26 mots</span>
+    <span class="temps">0:00 – 0:12</span>
+    <div class="titre">1 · Accroche et sujet</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        Diapositive de titre, plein écran : « WattPlan — Simulateur de réserve d'énergie pendant les
+        coupures », noms du binôme, LSI3, Faculté des Sciences de Sfax. Logo ou icône de batterie.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">Bonjour. Voici WattPlan, le simulateur que nous avons développé : il calcule
+        combien de temps la réserve d'énergie d'un foyer tient pendant les coupures de courant.</div>
+      </td>
+    </tr></table>
+    <div class="astuce"><b>Astuce :</b> ne dites pas encore « SOAP » ni « REST ». On installe le sujet, la technique arrive à la séquence 3.</div>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="entete">
+    <span class="duree">21 s · 43 mots</span>
+    <span class="temps">0:12 – 0:33</span>
+    <div class="titre">2 · Le problème que l'application résout</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        Schéma simple à deux colonnes : « 1 h de courant » puis « 2 h de coupure », avec l'icône d'une
+        batterie et d'un groupe électrogène. À droite, la formule <b>énergie = puissance × durée</b>.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">En Tunisie, un foyer vit souvent une heure de courant pour deux heures de
+        coupure. Il faut alors décider quels appareils garder, dans quel ordre, et quelle batterie
+        prévoir. Ce calcul se fait aujourd'hui de tête ; WattPlan le fait sur plusieurs cycles.</div>
+      </td>
+    </tr></table>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="entete">
+    <span class="duree">37 s · 88 mots</span>
+    <span class="temps">0:33 – 1:10</span>
+    <div class="titre">3 · L'architecture logicielle — séquence clé</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        <code>docs/architecture.svg</code> (ou la figure page 8), en plein écran. Suivre du curseur,
+        de haut en bas : <b>1</b> poste client, <b>2</b> service SOAP, <b>3</b> service REST,
+        <b>4</b> persistance, <b>5</b> ressources XML, puis le bandeau vert du module commun.
+        Ne pas défiler : la figure doit rester entière.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">L'application est un projet Maven de quatre modules. En haut, le poste client
+        Java Swing, avec ses cinq onglets, qui appelle les services. Au milieu, deux services web :
+        SOAP sur le port 8686 pour l'opération de simulation ; REST déployé sur Tomcat, pour les
+        foyers, les appareils et le journal des coupures, avec une base SQLite derrière JPA. En bas,
+        le module commun : le moteur de calcul, les modèles et les outils XML, partagés par les deux
+        services. Le moteur n'est donc écrit qu'une seule fois.</div>
+      </td>
+    </tr></table>
+    <div class="astuce"><b>Astuce :</b> nommez les quatre modules dans l'ordre de la figure
+    (<code>wattplan-client</code>, <code>-soap</code>, <code>-rest</code>, <code>-commun</code>) : le
+    correcteur retrouve exactement l'arborescence du dépôt.</div>
+  </div>
+</div>
+
+<!-- ============================ 3. SÉQUENCES 4-6 ============================ -->
+<div class="carte">
+  <div class="entete">
+    <span class="duree">32 s · 75 mots</span>
+    <span class="temps">1:10 – 1:42</span>
+    <div class="titre">4 · Justification des choix technologiques — séquence clé</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        Diapositive à deux colonnes : <b>SOAP</b> (WSDL, contrat, Fault) / <b>REST</b> (URL, verbes,
+        codes 200 / 201 / 404 / 409). Puis, deux secondes, le <code>pom.xml</code> racine avec le bloc
+        <code>&lt;properties&gt;</code> des versions.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">Pourquoi deux services ? SOAP sert une opération métier : le WSDL publie un
+        contrat fort et une erreur devient un SOAP Fault normalisé. REST sert des ressources
+        persistantes : des URL qui nomment les foyers, les verbes GET, POST, PUT, DELETE, et des codes
+        de statut explicites. Les bibliothèques suivent la même logique : Jakarta EE 10, JAX-WS pour
+        SOAP, Jersey pour REST, Hibernate pour la base, un schéma XSD pour valider le XML.</div>
+      </td>
+    </tr></table>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="entete">
+    <span class="duree">20 s · 41 mots</span>
+    <span class="temps">1:42 – 2:02</span>
+    <div class="titre">5 · Démonstration SOAP</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        SoapUI, requête <code>simuler</code> déjà remplie (batterie 5 kWh, réserve 4,2, 1 h de courant,
+        2 h de coupure, 3 cycles) → <i>Submit</i> : montrer <code>statut OK</code> et
+        <code>3.84</code>. Puis la requête en erreur (priorité 4) → <i>Submit</i> : montrer la balise
+        <code>faultstring</code>.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">Côté SOAP : batterie de cinq kilowattheures, réserve de départ quatre virgule
+        deux, trois cycles. Réponse : statut OK, réserve finale trois virgule quatre-vingt-quatre.
+        Avec une priorité quatre, valeur interdite par le schéma, le serveur renvoie un Fault lisible
+        en français.</div>
+      </td>
+    </tr></table>
+    <div class="astuce"><b>Astuce :</b> agrandissez la police de la vue XML de SoapUI (Ctrl + molette) :
+    c'est la seule preuve visuelle de l'erreur normalisée.</div>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="entete">
+    <span class="duree">23 s · 50 mots</span>
+    <span class="temps">2:02 – 2:25</span>
+    <div class="titre">6 · Démonstration REST et interface graphique</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        Postman : <code>POST /simulation</code> → 200, JSON avec la réserve. Puis basculer sur
+        l'interface : onglet <b>Simulation</b> → bouton <i>Lancer</i> ; le tableau des cycles et la
+        réserve 3.876 ; puis onglet <b>Journal</b> avec les coupures issues de la base.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">Côté REST, la même simulation renvoie du JSON, avec le détail des cycles. Et
+        l'interface consomme réellement les deux services : ici la simulation, le tableau des cycles
+        et la réserve qui passe de quatre virgule deux à trois virgule huit-sept-six ; là le journal
+        des coupures, lu dans la base SQLite.</div>
+      </td>
+    </tr></table>
+  </div>
+</div>
+
+<!-- ============================ 3. SÉQUENCES 7-8 ============================ -->
+<div class="carte">
+  <div class="entete">
+    <span class="duree">22 s · 47 mots</span>
+    <span class="temps">2:25 – 2:47</span>
+    <div class="titre">7 · Cohérence de l'architecture et qualité</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        Terminal : <code>mvn -pl wattplan-commun test</code> → <b>9 tests, 0 échec</b>. Puis le
+        navigateur sur <code>/api/xml/etat</code> → <i>DOCUMENT VALIDE</i>, et une requête XPath
+        (<code>/api/xpath</code>) qui renvoie 2307.
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">Deux canaux, un seul moteur : mêmes entrées, mêmes sorties, c'est la preuve
+        que l'architecture tient. Le XML est validé par un schéma XSD et interrogé par XPath ; neuf
+        tests unitaires couvrent le moteur, et le code est séparé en couches : service, métier, modèle,
+        persistance.</div>
+      </td>
+    </tr></table>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="entete">
+    <span class="duree">12 s · 23 mots</span>
+    <span class="temps">2:47 – 2:59</span>
+    <div class="titre">8 · Conclusion et limites</div>
+  </div>
+  <div class="corps">
+    <table class="interne"><tr>
+      <td class="col">
+        <span class="etq ecran">À l'écran</span>
+        Diapositive finale, trois chiffres : <b>13</b> appareils, <b>6</b> coupures, <b>9</b> tests.
+        Une ligne en bas : « estimations théoriques ».
+      </td>
+      <td class="col">
+        <span class="etq">Je dis</span>
+        <div class="dit">Ces résultats restent des estimations théoriques : l'outil aide à décider, il
+        ne garantit pas la sécurité d'une installation. Merci de votre attention.</div>
+      </td>
+    </tr></table>
+  </div>
+</div>
+
+<!-- ============================ 6. FINAL ============================ -->
+<h1 class="ch nb">Contrôle avant l'envoi</h1>
+<p class="chapo">À cocher sur le fichier final, pas sur l'intention.</p>
+
+<h2>La vidéo</h2>
+<ul class="cases">
+  <li>Durée <b>inférieure ou égale à 3 min 00 s</b> (relire la barre de temps du lecteur).</li>
+  <li>Les quatre modules sont nommés à voix haute, et visibles sur la figure.</li>
+  <li>Le choix SOAP <b>et</b> le choix REST sont justifiés, pas seulement montrés.</li>
+  <li>Le SOAP Fault et les codes REST 200 / 404 / 409 apparaissent à l'écran.</li>
+  <li>Le texte est lisible sans zoom, aucune fenêtre parasite, aucun temps mort de chargement.</li>
+  <li>La mention « estimations théoriques » est prononcée en conclusion.</li>
+</ul>
+
+<h2>Le dépôt, au moment du dépôt</h2>
+<ul class="cases">
+  <li><code>mvn clean install</code> passe sur une machine propre, sans <code>target/</code> versionné.</li>
+  <li><code>README.md</code> : prérequis, import de la base, démarrage des deux services, lancement du client.</li>
+  <li><code>sql/wattplan_db.sql</code> recrée la base et les données (3 foyers, 13 appareils, 6 coupures).</li>
+  <li>Sont joints : rapport PDF, guide de tournage, fiche d'évaluation par les pairs remplie.</li>
+</ul>
+
+<div class="note">
+  <b>Ordre de tournage conseillé.</b> Enregistrez d'abord les séquences 5, 6 et 7 (les
+  démonstrations), puis 3 et 4 (les diapositives), et enfin 1, 2 et 8. Les démonstrations sont les
+  plus fragiles : les tourner à froid évite de recommencer toute la vidéo pour un terminal bloqué.
+</div>
+
+<!-- ============================ 4. CHOIX ============================ -->
+<h1 class="ch">Justifier chaque choix en une phrase</h1>
+<p class="chapo">À garder sous les yeux pendant l'enregistrement : si une question arrive, une ligne
+suffit à répondre sans hésiter.</p>
+
+<table>
+  <tr><th style="width:22%">Technologie</th><th style="width:26%">Rôle dans WattPlan</th><th>Pourquoi ce choix (phrase à dire)</th></tr>
+  <tr><td><b>Java 17 · Maven</b></td><td>Langage et build multi-modules</td><td>Un seul <code>mvn install</code> compile les quatre modules et leurs dépendances ; les versions sont centralisées dans le <code>pom.xml</code> racine.</td></tr>
+  <tr><td><b>Jakarta EE 10</b></td><td>Socle des API web</td><td>Norme unique pour SOAP, REST et JAXB : le code reste portable, sans dépendre d'un serveur propriétaire.</td></tr>
+  <tr><td><b>JAX-WS 4.0</b> (RI 4.0.2)</td><td>Service SOAP, port 8686</td><td>Le contrat est publié par le serveur : WSDL et XSD sont générés depuis l'interface annotée, donc jamais désynchronisés du code.</td></tr>
+  <tr><td><b>JAXB 4.0</b></td><td>Conversion objet ↔ XML</td><td>Les objets métier sont annotés une fois ; ils deviennent du XML dans les deux sens, sans sérialisation écrite à la main.</td></tr>
+  <tr><td><b>JAX-RS / Jersey 3.1</b></td><td>Service REST sur Tomcat</td><td>Une classe annotée par ressource, un verbe HTTP par méthode : les URL décrivent directement le modèle (foyers, appareils, journal).</td></tr>
+  <tr><td><b>JPA 3.1 + Hibernate 6.6</b></td><td>Persistance des foyers et coupures</td><td>Le mapping objet-relationnel remplace le SQL écrit à la main ; SQLite reste la base, sans que les ressources connaissent le SQL.</td></tr>
+  <tr><td><b>SQLite</b></td><td>Base <code>wattplan.db</code></td><td>Base relationnelle embarquée : un fichier, aucun serveur à installer ; Hibernate crée les tables et <code>DonneesDemo</code> insère les données de démonstration au premier lancement.</td></tr>
+  <tr><td><b>XSD · XPath · XSLT</b></td><td>Validation et interrogation du XML</td><td>Le XSD borne les valeurs (priorité 1 à 3, puissance de 1 à 20 000 W) ; XPath répond à des questions en une ligne (13 appareils, 840 minutes) ; XSLT produit une vue HTML des foyers.</td></tr>
+  <tr><td><b>Swing</b> (JDK)</td><td>Interface graphique, 5 onglets</td><td>Aucune dépendance à installer : le client démarre partout et consomme réellement les deux services (REST et proxy SOAP généré).</td></tr>
+  <tr><td><b>Tomcat 10.1</b></td><td>Hébergement du service REST</td><td>Serveur de servlets compatible Jakarta EE 10 ; le war se déploie d'un simple copier-coller dans <code>webapps/</code>.</td></tr>
+  <tr><td><b>JUnit 5.10</b></td><td>9 tests du moteur de calcul</td><td>Les règles de calcul (priorités, recharge, arrondi) sont vérifiées automatiquement à chaque build.</td></tr>
+</table>
+
+<div class="note">
+  <b>Phrase de secours si vous perdez le fil.</b> « Chaque choix répond à une contrainte du sujet :
+  XML et XSD pour la validation, SOAP pour l'opération métier, REST pour les ressources, et un moteur
+  commun pour que les deux canaux donnent le même résultat. »
+</div>
+
+<!-- ============================ 5. ARCHITECTURE ============================ -->
+<h1 class="ch">L'architecture, en une image</h1>
+<p class="chapo">C'est le plan à montrer en séquence 3. Le fichier source vectoriel est
+<code>docs/architecture.svg</code> : zoomez sans perte de netteté.</p>
+
+<div class="fig">
+  <img src="captures/architecture.png" alt="Architecture orientée services de WattPlan">
+  <div class="leg">Figure — architecture de WattPlan : poste client, service SOAP, service REST et module commun.</div>
+</div>
+
+<h2>Ce qu'il faut regarder en la commentant</h2>
+<table>
+  <tr><th style="width:26%">Zone de l'image</th><th>Ce que vous dites en la désignant</th></tr>
+  <tr><td><b>1. Poste client</b></td><td>Interface Swing, cinq onglets : foyers et appareils, simulation, SOAP, journal, XML. Elle utilise <code>ClientREST</code> et le proxy <code>ClientSOAP</code> généré par <code>wsimport</code>.</td></tr>
+  <tr><td><b>2. Service SOAP</b></td><td>Quatre opérations (<code>simuler</code>, <code>obtenirXmlFoyer</code>, <code>ajouterCoupure</code>, <code>validerFoyer</code>). WSDL et XSD publiés par le serveur, erreurs en SOAP Fault.</td></tr>
+  <tr><td><b>3. Service REST</b></td><td>Ressources <code>/foyers</code>, <code>/appareils</code>, <code>/sources</code>, <code>/journal</code>, <code>/simulation</code>, <code>/xml</code>, <code>/xpath</code>, sur Tomcat.</td></tr>
+  <tr><td><b>4 et 5. Persistance et XML</b></td><td>Les DAO et entités JPA font le lien avec la base SQLite (aucun SQL dans les ressources) ; <code>foyers.xml</code>, validé par <code>wattplan.xsd</code>, est interrogé par XPath et mis en forme par XSLT.</td></tr>
+  <tr><td><b>Bandeau vert : module commun</b></td><td><code>SimulationMoteur</code> et les modèles : la même règle de calcul des deux côtés, donc un résultat identique quel que soit le canal.</td></tr>
+</table>
+
+<div class="alerte">
+  <b>Point de vigilance.</b> Ne dites jamais « le client calcule » : il affiche. Le calcul appartient
+  au module commun, appelé par les deux services. C'est le point d'architecture que la grille valorise.
+</div>
+
+</body>
+</html>

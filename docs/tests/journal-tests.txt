@@ -1,0 +1,144 @@
+================================================================================
+ WattPlan — Registre de tests réellement exécutés
+ Date : 2026-12-05 01:46 (environnement de développement du projet)
+ Java : openjdk version "21.0.13.1" 2026-11-17
+================================================================================
+
+### 1. Tests unitaires JUnit — moteur de calcul et XML/XPath ###
+Commande : mvn -pl wattplan-commun test
+[INFO] Running tn.wattplan.commun.SimulationMoteurTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.193 s -- in tn.wattplan.commun.SimulationMoteurTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+### 2. Validation XSD et requêtes XPath — DemoXML ###
+Commande : mvn -pl wattplan-commun exec:java -Dexec.mainClass=tn.wattplan.commun.DemoXML
+Document XML chargé : foyer-exemple.xml
+Validation XSD : DOCUMENT VALIDE
+
+================= REQUÊTES XPATH =================
+XPath : /wattplan/foyer/nom
+        (noms des foyers)
+        -> [Famille Khabou, Famille Lamouchi, Famille Trabelsi]
+
+XPath : /wattplan/foyer[@id='F1']/nom
+        (nom du foyer F1)
+        -> [Famille Khabou]
+
+XPath : //appareil[@priorite='1']/nom
+        (appareils indispensables (P1))
+        -> [Réfrigérateur, Éclairage LED, Réfrigérateur, Pompe à eau, Réfrigérateur]
+
+XPath : /wattplan/foyer[@id='F2']/appareil/nom
+        (appareils du foyer F2)
+        -> [Réfrigérateur, Pompe à eau, Climatiseur, Fer à repasser]
+
+XPath : //appareil[puissanceW > 700]/nom
+        (appareils de plus de 700 W)
+        -> [Machine à laver, Pompe à eau, Climatiseur, Fer à repasser]
+
+XPath : //appareil[quantite > 1]/nom
+        (appareils en plusieurs exemplaires)
+        -> [Éclairage LED, Ventilateur]
+
+XPath : /wattplan/foyer[sourceSecours/@type='BATTERIE']/nom
+        (foyers avec batterie)
+        -> [Famille Khabou]
+
+XPath : /wattplan/foyer[sourceSecours/@type='AUCUNE']/nom
+        (foyers sans secours)
+        -> [Famille Trabelsi]
+
+XPath : //coupure/dureeMinutes
+        (durées des coupures (minutes))
+        -> [120, 180, 240, 90, 150, 60]
+
+XPath : //coupure[dureeMinutes > 120]/quartier
+        (quartiers avec coupure > 2 h)
+        -> [Sahloul, Sakiet Ezzit, El Ain]
+
+XPath : //coupure[@foyerRef='F1']/dureeMinutes
+        (durées des coupures de F1)
+        -> [120, 180, 60]
+
+XPath : //appareil[contains(nom, 'é')]/nom
+        (appareils contenant la lettre é)
+        -> [Réfrigérateur, Téléviseur, Réfrigérateur, Réfrigérateur, Téléviseur]
+
+XPath : //foyer[@id='F1']/appareil[last()]/nom
+        (dernier appareil du foyer F1)
+        -> [Machine à laver]
+
+XPath : /wattplan/foyer[1]/nom
+        (premier foyer du document)
+        -> [Famille Khabou]
+
+XPath : //coupure[commentaire]/commentaire
+        (commentaires des coupures)
+        -> [Deux heures de coupure le matin après une reprise d'une heure., Coupure du soir, le courant est revenu une seule fois., Trois reprises très courtes, moins d'une heure chaque fois., Pas de source de secours : soirée sans électricité., Quatre coupures courtes à midi.]
+
+count(//appareil)                                    = 13
+sum(//coupure/dureeMinutes)                          = 840
+sum(/wattplan/foyer[@id='F1']/appareil/puissanceW)   = 2307
+
+Transformation XSLT : target/xml/foyers.html généré (5062 caractères).
+
+### 3. Service SOAP — opération simuler (batterie 5 kWh, réserve 4,2 kWh) ###
+Commande : curl -X POST --data-binary @docs/soap/requete-simuler.xml http://localhost:8686/wattplan
+<?xml version='1.0' encoding='UTF-8'?><S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><ns2:simulerResponse xmlns:ns2="http://soap.wattplan.tn/"><resultat><statut>OK</statut><message>Résultat théorique : la batterie couvre les 3 coupures simulées. Réserve restante : 3.84 kWh / 5.0 kWh.</message><nomFoyer>Famille Khabou</nomFoyer><puissanceTotaleKw>0.3</puissanceTotaleKw><energieP1ParCoupureKwh>0.42</energieP1ParCoupureKwh><puissanceP1P2Kw>0.3</puissanceP1P2Kw><energieRechargeRequiseKwh>0.3</energieRechargeRequiseKwh><energieFournieParRepriseKwh>0.3</energieFournieParRepriseKwh><energieTotaleCoupuresKwh>1.26</energieTotaleCoupuresKwh><reserveFinale>3.84</reserveFinale><toutesCoupuresCouvertes>true</toutesCoupuresCouvertes><cyclesSimules>3</cyclesSimules><cycles><numero>1</numero><energieCoupureKwh>0.42</energieCoupureKwh><energieRechargeeKwh>0.3</energieRechargeeKwh><reserveRestante>4.08</reserveRestante><couverte>true</couverte><commentaire>Coupure couverte par la batterie. Recharge pendant la reprise : 0.3 kWh.</commentaire></cycles><cycles><numero>2</numero><energieCoupureKwh>0.42</energieCoupureKwh><energieRechargeeKwh>0.3</energieRechargeeKwh><reserveRestante>3.96</reserveRestante><couverte>true</couverte><commentaire>Coupure couverte par la batterie. Recharge pendant la reprise : 0.3 kWh.</commentaire></cycles><cycles><numero>3</numero><energieCoupureKwh>0.42</energieCoupureKwh><energieRechargeeKwh>0.3</energieRechargeeKwh><reserveRestante>3.84</reserveRestante><couverte>true</couverte><commentaire>Coupure couverte par la batterie. Recharge pendant la reprise : 0.3 kWh.</commentaire></cycles></resultat></ns2:simulerResponse></S:Body></S:Envelope>
+
+### 4. Service SOAP — cas invalide (priorité 4) : SOAP Fault attendu ###
+Commande : curl -i -X POST --data-binary @docs/soap/requete-erreur-priorite.xml http://localhost:8686/wattplan
+  code HTTP : 500
+  corps de la réponse :
+<?xml version='1.0' encoding='UTF-8'?><S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/"><S:Body><S:Fault xmlns:ns4="http://www.w3.org/2003/05/soap-envelope"><faultcode>S:Server</faultcode><faultstring>La priorité de l'appareil 'Réfrigérateur' doit être 1, 2 ou 3.</faultstring></S:Fault></S:Body></S:Envelope>
+
+### 5. Service REST — lecture des données ###
+Commande : curl http://localhost:8080/wattplan-rest/api/foyers
+[{"id":1,"nom":"Famille Khabou","ville":"Sfax"},{"id":2,"nom":"Famille Lamouchi","ville":"Sfax"},{"id":3,"nom":"Famille Trabelsi","ville":"Sfax"}]
+Commande : curl http://localhost:8080/wattplan-rest/api/appareils?foyerId=1
+[{"foyerId":1,"heuresParJour":24.0,"id":1,"nom":"Réfrigérateur","priorite":1,"puissanceW":150.0,"quantite":1},{"foyerId":1,"heuresParJour":5.0,"id":2,"nom":"Éclairage LED","priorite":1,"puissanceW":10.0,"quantite":6},{"foyerId":1,"heuresParJour":8.0,"id":3,"nom":"Ventilateur","priorite":2,"puissanceW":45.0,"quantite":2},{"foyerId":1,"heuresParJour":24.0,"id":4,"nom":"Box internet","priorite":2,"puissanceW":12.0,"quantite":1},{"foyerId":1,"heuresParJour":4.0,"id":5,"nom":"Téléviseur","priorite":3,"puissanceW":90.0,"quantite":1},{"foyerId":1,"heuresParJour":1.0,"id":6,"nom":"Machine à laver","priorite":3,"puissanceW":2000.0,"quantite":1}]
+
+### 6. Service REST — simulation (même moteur que SOAP) ###
+Commande : curl -X POST -H 'Content-Type: application/json' -d @corps.json http://localhost:8080/wattplan-rest/api/simulation
+{"bilans":[],"cycles":[{"commentaire":"Coupure couverte par la batterie. Recharge pendant la reprise : 0.3 kWh.","couverte":true,"energieCoupureKwh":0.42,"energieRechargeeKwh":0.3,"numero":1,"reserveRestante":4.08},{"commentaire":"Coupure couverte par la batterie. Recharge pendant la reprise : 0.3 kWh.","couverte":true,"energieCoupureKwh":0.42,"energieRechargeeKwh":0.3,"numero":2,"reserveRestante":3.96},{"commentaire":"Coupure couverte par la batterie. Recharge pendant la reprise : 0.3 kWh.","couverte":true,"energieCoupureKwh":0.42,"energieRechargeeKwh":0.3,"numero":3,"reserveRestante":3.84}],"cyclesSimules":3,"energieFournieParRepriseKwh":0.3,"energieP1ParCoupureKwh":0.42,"energieRechargeRequiseKwh":0.3,"energieTotaleCoupuresKwh":1.26,"message":"Résultat théorique : la batterie couvre les 3 coupures simulées. Réserve restante : 3.84 kWh / 5.0 kWh.","nomFoyer":"Famille Khabou","puissanceP1P2Kw":0.3,"puissanceTotaleKw":0.3,"reserveFinale":3.84,"statut":"OK","toutesCoupuresCouvertes":true}
+
+### 7. Service REST — validation XSD et requête XPath ###
+Commande : curl http://localhost:8080/wattplan-rest/api/xml/etat
+{"dureeTotaleCoupuresMinutes":840,"fichier":"foyer-exemple.xml","nombreAppareils":13,"nombreCoupures":6,"nombreFoyers":3,"schema":"wattplan.xsd","validation":"DOCUMENT VALIDE"}
+Commande : curl -X POST -d 'count(//appareil)' http://localhost:8080/wattplan-rest/api/xml/xpath
+{"nombre":1,"requete":"count(//appareil)","type":"nombre","valeurNombre":13.0,"valeurs":[]}
+
+### 8. CRUD — création, lecture, modification, suppression d'un foyer ###
+Commande : POST /foyers
+  code HTTP : 201
+{"id":9,"nom":"Foyer de test","ville":"Sfax"}
+Commande : PUT /foyers/9
+  code HTTP : 200
+{"id":9,"nom":"Foyer de test modifié","ville":"Sfax"}
+Commande : DELETE /foyers/9
+  code HTTP : 204
+
+### 9. CRUD — cas d'erreur attendus ###
+  POST /foyers avec un nom vide            -> 400 {"erreur":"Le nom du foyer est obligatoire."}
+  GET /foyers/9999 (inexistant)            -> 404 {"erreur":"Le foyer 9999 n'existe pas."}
+  DELETE /foyers/1 (possède des données)   -> 409 {"erreur":"Le foyer 1 possède encore 6 appareil(s) et 3 coupure(s) : supprimez-les d'abord."}
+
+### 10. Contrats SOAP publiés ###
+  GET http://localhost:8686/wattplan?wsdl   -> HTTP 200
+  GET http://localhost:8686/wattplan?xsd=1  -> HTTP 200
+  Blocs présents dans le WSDL : binding message portType service types 
+
+================================================================================
+ SYNTHÈSE
+================================================================================
+  - Tests unitaires JUnit                          : 9 / 9 au vert
+  - Validation XSD du document XML                 : DOCUMENT VALIDE
+  - Requêtes XPath (count, sum, prédicats)         : résultats conformes
+  - SOAP simuler                                   : statut OK, réserve 3,84 kWh
+  - SOAP cas invalide                              : HTTP 500 + SOAP Fault explicite
+  - REST lecture / simulation / XML                : HTTP 200
+  - CRUD foyers                                    : 201, 200, 204
+  - Cas d'erreur                                   : 400, 404, 409
+
+Ces sorties ont été produites par les commandes ci-dessus, sans retouche.

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!-- Published by XML-WS Runtime (https://github.com/eclipse-ee4j/metro-jax-ws). Runtime's version is XML-WS Runtime 4.0.2 git-revision#0264419. --><xs:schema xmlns:tns="http://soap.wattplan.tn/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://soap.wattplan.tn/">
+
+<xs:element name="ajouterCoupure" type="tns:ajouterCoupure"></xs:element>
+
+<xs:element name="ajouterCoupureResponse" type="tns:ajouterCoupureResponse"></xs:element>
+
+<xs:element name="demandeSimulation" type="tns:demandeSimulation"></xs:element>
+
+<xs:element name="foyer" type="tns:foyerXML"></xs:element>
+
+<xs:element name="obtenirXmlFoyer" type="tns:obtenirXmlFoyer"></xs:element>
+
+<xs:element name="obtenirXmlFoyerResponse" type="tns:obtenirXmlFoyerResponse"></xs:element>
+
+<xs:element name="resultatSimulation" type="tns:resultatSimulation"></xs:element>
+
+<xs:element name="simuler" type="tns:simuler"></xs:element>
+
+<xs:element name="simulerResponse" type="tns:simulerResponse"></xs:element>
+
+<xs:element name="validerFoyer" type="tns:validerFoyer"></xs:element>
+
+<xs:element name="validerFoyerResponse" type="tns:validerFoyerResponse"></xs:element>
+
+<xs:complexType name="obtenirXmlFoyer">
+<xs:sequence>
+<xs:element name="foyer" type="tns:foyerXML" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="foyerXML">
+<xs:sequence>
+<xs:element name="id" type="xs:long" minOccurs="0"></xs:element>
+<xs:element name="nom" type="xs:string"></xs:element>
+<xs:element name="ville" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="appareils" type="tns:appareilXML" nillable="true" minOccurs="0" maxOccurs="unbounded"></xs:element>
+<xs:element name="source" type="tns:sourceXML" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="appareilXML">
+<xs:sequence>
+<xs:element name="nom" type="xs:string"></xs:element>
+<xs:element name="puissanceW" type="xs:double"></xs:element>
+<xs:element name="quantite" type="xs:int"></xs:element>
+<xs:element name="heuresParJour" type="xs:double"></xs:element>
+<xs:element name="priorite" type="xs:int"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="sourceXML">
+<xs:sequence>
+<xs:element name="type" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="reserveMaxKwh" type="xs:double"></xs:element>
+<xs:element name="reserveActuelleKwh" type="xs:double"></xs:element>
+<xs:element name="rendementPourcent" type="xs:double"></xs:element>
+<xs:element name="capaciteReservoirLitres" type="xs:double"></xs:element>
+<xs:element name="reserveActuellePourcent" type="xs:double"></xs:element>
+<xs:element name="consommationLitresHeure" type="xs:double"></xs:element>
+<xs:element name="puissanceKw" type="xs:double"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="obtenirXmlFoyerResponse">
+<xs:sequence>
+<xs:element name="xmlFoyer" type="xs:string" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="validerFoyer">
+<xs:sequence>
+<xs:element name="foyer" type="tns:foyerXML" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="validerFoyerResponse">
+<xs:sequence>
+<xs:element name="message" type="xs:string" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="simuler">
+<xs:sequence>
+<xs:element name="demande" type="tns:demandeSimulation" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="demandeSimulation">
+<xs:sequence>
+<xs:element name="nomFoyer" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="heuresCourant" type="xs:double"></xs:element>
+<xs:element name="heuresCoupure" type="xs:double"></xs:element>
+<xs:element name="nombreCycles" type="xs:int"></xs:element>
+<xs:element name="typeSource" type="tns:typeSource" minOccurs="0"></xs:element>
+<xs:element name="reserveDepart" type="xs:double"></xs:element>
+<xs:element name="capaciteMax" type="xs:double"></xs:element>
+<xs:element name="puissanceSourceKw" type="xs:double"></xs:element>
+<xs:element name="rendementPourcent" type="xs:double"></xs:element>
+<xs:element name="consommationLitresHeure" type="xs:double"></xs:element>
+<xs:element name="appareils" type="tns:appareilSimule" nillable="true" minOccurs="0" maxOccurs="unbounded"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="appareilSimule">
+<xs:sequence>
+<xs:element name="nom" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="puissanceW" type="xs:double"></xs:element>
+<xs:element name="quantite" type="xs:int"></xs:element>
+<xs:element name="priorite" type="xs:int"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="simulerResponse">
+<xs:sequence>
+<xs:element name="resultat" type="tns:resultatSimulation" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="resultatSimulation">
+<xs:sequence>
+<xs:element name="statut" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="message" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="nomFoyer" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="puissanceTotaleKw" type="xs:double"></xs:element>
+<xs:element name="energieP1ParCoupureKwh" type="xs:double"></xs:element>
+<xs:element name="puissanceP1P2Kw" type="xs:double"></xs:element>
+<xs:element name="energieRechargeRequiseKwh" type="xs:double"></xs:element>
+<xs:element name="energieFournieParRepriseKwh" type="xs:double"></xs:element>
+<xs:element name="energieTotaleCoupuresKwh" type="xs:double"></xs:element>
+<xs:element name="reserveFinale" type="xs:double"></xs:element>
+<xs:element name="toutesCoupuresCouvertes" type="xs:boolean"></xs:element>
+<xs:element name="alertePuissance" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="cyclesSimules" type="xs:int"></xs:element>
+<xs:element name="cycles" type="tns:cycleResultat" nillable="true" minOccurs="0" maxOccurs="unbounded"></xs:element>
+<xs:element name="bilans" type="tns:bilanFoyer" nillable="true" minOccurs="0" maxOccurs="unbounded"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cycleResultat">
+<xs:sequence>
+<xs:element name="numero" type="xs:int"></xs:element>
+<xs:element name="energieCoupureKwh" type="xs:double"></xs:element>
+<xs:element name="energieRechargeeKwh" type="xs:double"></xs:element>
+<xs:element name="reserveRestante" type="xs:double"></xs:element>
+<xs:element name="couverte" type="xs:boolean"></xs:element>
+<xs:element name="commentaire" type="xs:string" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="bilanFoyer">
+<xs:sequence>
+<xs:element name="nomFoyer" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="puissanceTotaleKw" type="xs:double"></xs:element>
+<xs:element name="energieP1ParCoupureKwh" type="xs:double"></xs:element>
+<xs:element name="energieRepriseKwh" type="xs:double"></xs:element>
+<xs:element name="cyclesCouverts" type="xs:int"></xs:element>
+<xs:element name="commentaire" type="xs:string" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="ajouterCoupure">
+<xs:sequence>
+<xs:element name="coupure" type="tns:journalXML" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="journalXML">
+<xs:sequence>
+<xs:element name="id" type="xs:long" minOccurs="0"></xs:element>
+<xs:element name="dateCoupure" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="heureDebut" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="quartier" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="dureeMinutes" type="xs:int"></xs:element>
+<xs:element name="reprisesDansJournee" type="xs:int"></xs:element>
+<xs:element name="commentaire" type="xs:string" minOccurs="0"></xs:element>
+<xs:element name="foyerId" type="xs:long"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="ajouterCoupureResponse">
+<xs:sequence>
+<xs:element name="resume" type="xs:string" minOccurs="0"></xs:element>
+</xs:sequence>
+</xs:complexType>
+
+<xs:simpleType name="typeSource">
+<xs:restriction base="xs:string">
+<xs:enumeration value="BATTERIE"></xs:enumeration>
+<xs:enumeration value="GROUPE"></xs:enumeration>
+<xs:enumeration value="AUCUNE"></xs:enumeration>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>

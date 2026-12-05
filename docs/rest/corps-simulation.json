@@ -1,0 +1,31 @@
+{
+  "nomFoyer": "Famille Khabou",
+  "heuresCourant": 1,
+  "heuresCoupure": 2,
+  "nombreCycles": 3,
+  "typeSource": "BATTERIE",
+  "reserveDepart": 4.2,
+  "capaciteMax": 5.0,
+  "puissanceSourceKw": 1.2,
+  "rendementPourcent": 92,
+  "appareils": [
+    {
+      "nom": "Réfrigérateur",
+      "puissanceW": 150,
+      "quantite": 1,
+      "priorite": 1
+    },
+    {
+      "nom": "Éclairage LED",
+      "puissanceW": 10,
+      "quantite": 6,
+      "priorite": 1
+    },
+    {
+      "nom": "Ventilateur",
+      "puissanceW": 45,
+      "quantite": 2,
+      "priorite": 2
+    }
+  ]
+}

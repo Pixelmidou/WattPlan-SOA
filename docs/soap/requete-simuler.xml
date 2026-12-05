@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://soap.wattplan.tn/">
+  <S:Body>
+    <w:simuler>
+      <demande>
+        <nomFoyer>Famille Khabou</nomFoyer>
+        <heuresCourant>1.0</heuresCourant>
+        <heuresCoupure>2.0</heuresCoupure>
+        <nombreCycles>3</nombreCycles>
+        <typeSource>BATTERIE</typeSource>
+        <reserveDepart>4.2</reserveDepart>
+        <capaciteMax>5.0</capaciteMax>
+        <puissanceSourceKw>1.2</puissanceSourceKw>
+        <rendementPourcent>92.0</rendementPourcent>
+        <consommationLitresHeure>0.0</consommationLitresHeure>
+        <appareils>
+          <nom>Réfrigérateur</nom>
+          <puissanceW>150.0</puissanceW>
+          <quantite>1</quantite>
+          <priorite>1</priorite>
+        </appareils>
+        <appareils>
+          <nom>Éclairage LED</nom>
+          <puissanceW>10.0</puissanceW>
+          <quantite>6</quantite>
+          <priorite>1</priorite>
+        </appareils>
+        <appareils>
+          <nom>Ventilateur</nom>
+          <puissanceW>45.0</puissanceW>
+          <quantite>2</quantite>
+          <priorite>2</priorite>
+        </appareils>
+      </demande>
+    </w:simuler>
+  </S:Body>
+</S:Envelope>

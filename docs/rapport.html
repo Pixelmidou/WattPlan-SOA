@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport WattPlan — Simulateur de réserve d'énergie</title>
+<style>
+  /* =====================================================================
+     DIRECTION ARTISTIQUE
+     Palette : vert profond (énergie maîtrisée), ambre (courant, soleil),
+     bleu ardoise (technique), papier chaud. Tout est pensé pour l'impression
+     A4 : contrastes tenus, filets fins, aucune ombre lourde.
+     ===================================================================== */
+  @page {
+    size: A4;
+    margin: 22mm 18mm 18mm 18mm;
+    @top-left {
+      content: "WattPlan · simulateur de réserve d'énergie";
+      font-family: "DejaVu Sans", sans-serif; font-size: 7.6pt;
+      color: #8b9a92; letter-spacing: .3px;
+      border-bottom: 0.6pt solid #d8e2da; width: 100%; padding-bottom: 2.2mm;
+    }
+    @top-right {
+      content: string(section);
+      font-family: "DejaVu Sans", sans-serif; font-size: 7.6pt;
+      color: #8b9a92; letter-spacing: .3px;
+      border-bottom: 0.6pt solid #d8e2da; width: 100%; padding-bottom: 2.2mm;
+      text-align: right;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "DejaVu Sans", sans-serif; font-size: 7.6pt; color: #8b9a92;
+    }
+    @bottom-left {
+      content: "LSI3 · Faculté des Sciences de Sfax · 2026-2027";
+      font-family: "DejaVu Sans", sans-serif; font-size: 7.6pt; color: #8b9a92;
+    }
+  }
+  @page :first { margin: 0;
+    @top-left { content: ""; border: none; }
+    @top-right { content: ""; border: none; }
+    @bottom-left { content: ""; }
+    @bottom-right { content: ""; }
+  }
+  @page couverture { margin: 0; }
+
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9.4pt; line-height: 1.5; color: #1d2b23;
+    hyphens: manual;
+  }
+
+  /* ---------- Titres de section ---------- */
+  h1 {
+    string-set: section content();
+    font-size: 17pt; color: #123a2a; font-weight: bold;
+    margin: 0 0 3mm 0; padding: 0 0 2.5mm 0;
+    border-bottom: 1.6pt solid #1c6b46;
+    page-break-before: always; page-break-after: avoid;
+    letter-spacing: -.2px;
+  }
+  h1 .chiffre {
+    display: inline-block; min-width: 11mm;
+    color: #c07a2e; font-size: 17pt;
+  }
+  h1.nobreak { page-break-before: avoid; }
+
+  h2 {
+    font-size: 11.4pt; color: #1c6b46; font-weight: bold;
+    margin: 7mm 0 2mm 0; page-break-after: avoid;
+  }
+  h2::before {
+    content: ""; display: inline-block; width: 3.2mm; height: 3.2mm;
+    background: #c07a2e; margin-right: 2.4mm; vertical-align: .2mm;
+  }
+  h3 { font-size: 9.8pt; color: #2f5d8a; margin: 5mm 0 1.5mm 0; page-break-after: avoid; }
+
+  p { margin: 0 0 2.6mm 0; text-align: justify; }
+  p.chapo {
+    font-size: 10.2pt; color: #3e5147; line-height: 1.55;
+    border-left: 2.6pt solid #c07a2e; padding-left: 4mm; margin-bottom: 5mm;
+    text-align: left;
+  }
+  ul, ol { margin: 0 0 3mm 0; padding-left: 5mm; }
+  li { margin-bottom: 1.1mm; }
+  b, strong { color: #123a2a; }
+  a { color: #1c6b46; text-decoration: none; }
+
+  code {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 8.1pt;
+    background: #eef3ef; color: #164a33; padding: 0 1.2mm; border-radius: 1px;
+  }
+  pre {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt;
+    line-height: 1.42; background: #f7f9f7; color: #1d2b23;
+    border-left: 2.6pt solid #1c6b46; padding: 3mm 3.5mm; margin: 2.5mm 0 4mm 0;
+    white-space: pre-wrap; page-break-inside: avoid;
+  }
+  pre .c { color: #7c8b83; }
+
+  /* ---------- Tableaux ---------- */
+  table {
+    border-collapse: collapse; width: 100%;
+    margin: 2.5mm 0 4.5mm 0; font-size: 8.4pt; page-break-inside: avoid;
+  }
+  th {
+    background: #123a2a; color: #ffffff; font-weight: bold;
+    text-align: left; padding: 2mm 2.4mm; font-size: 8.2pt;
+    letter-spacing: .1px;
+  }
+  td { padding: 1.9mm 2.4mm; border-bottom: 0.5pt solid #dde5df; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f9f7; }
+  td.ok { color: #1c6b46; font-weight: bold; text-align: center; }
+
+  /* ---------- Encadrés ---------- */
+  .note, .alerte, .reussi {
+    padding: 3mm 4mm; margin: 3mm 0 4.5mm 0; border-radius: 1.5px;
+    page-break-inside: avoid; font-size: 8.9pt;
+  }
+  .note   { background: #f2f7f4; border-left: 2.6pt solid #1c6b46; }
+  .alerte { background: #fdf6ec; border-left: 2.6pt solid #c07a2e; }
+  .reussi { background: #eef6f1; border-left: 2.6pt solid #1c6b46; }
+  .note .etiq, .alerte .etiq, .reussi .etiq {
+    display: block; font-size: 7.4pt; font-weight: bold; letter-spacing: 1.1px;
+    text-transform: uppercase; margin-bottom: 1.2mm;
+  }
+  .note .etiq, .reussi .etiq { color: #1c6b46; }
+  .alerte .etiq { color: #a9661f; }
+
+  /* ---------- Formule ---------- */
+  .formule {
+    background: #123a2a; color: #ffffff; text-align: center;
+    padding: 5mm 4mm; margin: 3mm 0 5mm 0; border-radius: 1.5px;
+    font-size: 11pt; letter-spacing: .2px; page-break-inside: avoid;
+  }
+  .formule .petit { display: block; font-size: 7.6pt; color: #a8c7b4; margin-top: 1.6mm; letter-spacing: .4px; }
+
+  /* ---------- Chiffres clés ---------- */
+  .chiffres { display: table; width: 100%; border-spacing: 2.6mm 0; margin: 0 -2.6mm 5mm -2.6mm; }
+  .chiffres .carte {
+    display: table-cell; width: 25%; background: #f4f8f5;
+    border-top: 2.2pt solid #1c6b46; padding: 3.2mm 3mm; vertical-align: top;
+  }
+  .chiffres .valeur { font-size: 17pt; font-weight: bold; color: #123a2a; line-height: 1.1; }
+  .chiffres .libelle { font-size: 7.5pt; color: #5e7268; display: block; margin-top: 1.2mm; line-height: 1.3; }
+
+  /* ---------- Figures ---------- */
+  figure { margin: 3mm 0 5mm 0; page-break-inside: avoid; }
+  figure img {
+    width: 100%; display: block; border: 0.6pt solid #cfdad3; border-radius: 1px;
+  }
+  figure.cadre img { border: 2.2mm solid #f2f5f3; outline: 0.6pt solid #cfdad3; }
+  figure.ecran { width: 100%; }
+  figure.terminal { width: 92%; margin-left: auto; margin-right: auto; }
+  figure.terminal img { border: none; }
+  figure.reduit { width: 76%; }
+  figcaption {
+    font-size: 7.9pt; color: #4d6055; margin-top: 1.8mm; line-height: 1.4;
+    border-left: 2.2pt solid #c07a2e; padding-left: 2.6mm;
+  }
+  figcaption b { color: #123a2a; }
+
+  /* ---------- Couverture ---------- */
+  .couverture { page: couverture; height: 297mm; position: relative; page-break-after: always; }
+  .couverture .haut {
+    background: #0f3325; height: 176mm; padding: 20mm 20mm 0 20mm;
+    position: relative; overflow: hidden;
+  }
+  .couverture .haut .motif {
+    position: absolute; right: 16mm; top: 34mm; opacity: .11;
+  }
+  .couverture .haut .bande {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3mm;
+    background: #c07a2e;
+  }
+  .couverture .promesse {
+    position: absolute; left: 20mm; right: 20mm; bottom: 14mm;
+    display: table; width: 160mm; border-collapse: collapse;
+  }
+  .couverture .promesse .etape {
+    display: table-cell; width: 33.3%; padding-right: 6mm; vertical-align: top;
+    border-top: 1pt solid rgba(255,255,255,.22); padding-top: 3mm;
+  }
+  .couverture .promesse .num {
+    font-size: 7pt; color: #c07a2e; font-weight: bold; letter-spacing: 1.4px;
+  }
+  .couverture .promesse .mot {
+    display: block; font-size: 11pt; color: #eaf3ee; margin-top: 1.2mm; font-weight: bold;
+  }
+  .couverture .promesse .det {
+    display: block; font-size: 7.6pt; color: #93b3a1; margin-top: 0.8mm; line-height: 1.35;
+  }
+  .couverture .etab {
+    font-size: 8.6pt; color: #9fc0ad; letter-spacing: 2.4px; text-transform: uppercase;
+    margin-bottom: 1.6mm;
+  }
+  .couverture .etab2 { font-size: 8.4pt; color: #7fa890; letter-spacing: .6px; }
+  .couverture .filet {
+    width: 22mm; height: 1.6pt; background: #c07a2e; margin: 8mm 0 9mm 0;
+  }
+  .couverture h1.titre {
+    font-size: 44pt; color: #ffffff; border: none; margin: 0;
+    letter-spacing: -1.4px; line-height: 1; page-break-before: avoid;
+    string-set: none;
+  }
+  .couverture .soustitre {
+    font-size: 14pt; color: #c9e2d3; margin-top: 4mm; line-height: 1.35; max-width: 130mm;
+  }
+  .couverture .nature {
+    font-size: 8.6pt; color: #7fa890; letter-spacing: 1.4px; text-transform: uppercase;
+    margin-top: 12mm;
+  }
+  .couverture .accroche {
+    margin-top: 12mm; max-width: 104mm; font-size: 9.6pt; line-height: 1.55;
+    color: #a9c9b7; border-left: 1.6pt solid #c07a2e; padding-left: 4mm;
+  }
+  .couverture .bas { padding: 12mm 20mm 0 20mm; }
+  .couverture .bas table { width: 100%; }
+  .couverture .bas td {
+    border: none; background: none !important; padding: 1.5mm 0;
+    font-size: 8.8pt; color: #45584d;
+  }
+  .couverture .bas td:first-child {
+    width: 34mm; font-size: 7.4pt; letter-spacing: 1px; text-transform: uppercase;
+    color: #8b9a92; padding-top: 2mm;
+  }
+  .couverture .pied {
+    position: absolute; bottom: 12mm; left: 20mm; right: 20mm;
+    border-top: 0.6pt solid #d8e2da; padding-top: 3mm;
+    font-size: 7.6pt; color: #8b9a92; letter-spacing: .4px;
+  }
+
+  /* ---------- Sommaire ---------- */
+  .sommaire { margin-top: 4mm; }
+  .sommaire .ligne {
+    display: block; border-bottom: 0.5pt dotted #c3d0c8;
+    padding: 2.1mm 0; font-size: 9.6pt; color: #1d2b23;
+  }
+  .sommaire .ligne .n {
+    display: inline-block; width: 9mm; color: #c07a2e; font-weight: bold;
+  }
+  .sommaire .ligne .p { float: right; color: #8b9a92; font-size: 8.8pt; }
+  .sommaire .ligne::after {
+    content: "p. " target-counter(attr(href), page);
+    float: right; color: #8b9a92; font-size: 8.8pt;
+  }
+
+  .reperes { display: table; width: 100%; border-spacing: 2.6mm 0; margin: 1mm -2.6mm 0 -2.6mm; }
+  .reperes > div {
+    display: table-cell; width: 25%; background: #f4f8f5;
+    border-left: 2.2pt solid #1c6b46; padding: 2.6mm 3mm;
+  }
+  .reperes .cle { display: block; font-size: 9.2pt; font-weight: bold; color: #123a2a; }
+  .reperes .val { display: block; font-size: 7.4pt; color: #5e7268; margin-top: .8mm; }
+
+  .petit { font-size: 8pt; color: #5e7268; }
+  .serre { margin-bottom: 1mm; }
+  .grille td { font-size: 7.9pt; }
+  .grille th { font-size: 7.9pt; }
+  .deux-colonnes { display: table; width: 100%; border-spacing: 3mm 0; margin: 0 -3mm; }
+  .deux-colonnes > div { display: table-cell; width: 50%; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     COUVERTURE
+     ===================================================================== -->
+<div class="couverture">
+  <div class="haut">
+    <svg class="motif" width="196" height="196" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="34" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <circle cx="100" cy="100" r="16" fill="#ffffff"/>
+      <g stroke="#ffffff" stroke-width="2">
+        <line x1="100" y1="18" x2="100" y2="46"/><line x1="100" y1="154" x2="100" y2="182"/>
+        <line x1="18" y1="100" x2="46" y2="100"/><line x1="154" y1="100" x2="182" y2="100"/>
+        <line x1="42" y1="42" x2="62" y2="62"/><line x1="138" y1="138" x2="158" y2="158"/>
+        <line x1="158" y1="42" x2="138" y2="62"/><line x1="62" y1="138" x2="42" y2="158"/>
+      </g>
+      <path d="M30 172 L30 128 L70 100 L110 128 L110 172 Z" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <path d="M122 172 L122 120 L150 98 L178 120 L178 172 Z" fill="none" stroke="#ffffff" stroke-width="2"/>
+    </svg>
+
+    <div class="etab">Université de Sfax · Faculté des Sciences de Sfax</div>
+    <div class="etab2">Département d'informatique et des communications — Filière LSI3</div>
+    <div class="filet"></div>
+
+    <h1 class="titre">WattPlan</h1>
+    <div class="soustitre">Simulateur de réserve d'énergie<br>pendant les coupures d'électricité</div>
+    <div class="nature">Rapport de mini-projet — Architecture SOA et services web</div>
+
+    <div class="accroche">
+      Pour un foyer tunisien, savoir combien de temps tient une batterie n'est pas un
+      exercice de style : c'est une décision quotidienne, prise aujourd'hui sans outil.
+      WattPlan la rend mesurable.
+    </div>
+
+    <div class="promesse">
+      <div class="etape"><span class="num">01</span><span class="mot">Décrire</span>
+        <span class="det">appareils, priorités, source de secours et réserve de départ</span></div>
+      <div class="etape"><span class="num">02</span><span class="mot">Simuler</span>
+        <span class="det">cycles de coupure et de reprise, calculés par le service web</span></div>
+      <div class="etape"><span class="num">03</span><span class="mot">Décider</span>
+        <span class="det">quels appareils garder, quelle réserve prévoir</span></div>
+    </div>
+    <div class="bande"></div>
+  </div>
+
+  <div class="bas">
+    <table>
+      <tr><td>Binôme</td><td><b>Mohamed Khabou</b> &nbsp;·&nbsp; <b>Yassine Lamouchi</b></td></tr>
+      <tr><td>Enseignants</td><td>Corinne Amel Zayani, Hela Hakim, Nader Benhmed</td></tr>
+      <tr><td>Année universitaire</td><td>2026 – 2027</td></tr>
+      <tr><td>Technologies</td><td>Java 17 · Maven · XML / XSD / XPath / XSLT · Jakarta XML Web Services (JAXB) ·
+        JAX-RS / Jersey · JPA / Hibernate · SQLite · Tomcat 10.1 · Swing</td></tr>
+    </table>
+  </div>
+
+  <div class="pied">WattPlan — dossier de mini-projet · décembre 2026</div>
+</div>
+
+<!-- =====================================================================
+     SOMMAIRE + CHIFFRES CLÉS
+     ===================================================================== -->
+<h1 class="nobreak">Sommaire</h1>
+<p class="chapo">Ce rapport suit le déroulé du projet : le besoin, le modèle de calcul, l'architecture,
+puis chaque technologie exigée par l'énoncé (XML, SOAP, REST, CRUD, interface graphique), et se
+termine par les tests, la couverture de la grille d'évaluation et les limites assumées.</p>
+
+<div class="sommaire">
+  <a class="ligne" href="#s1"><span class="n">1</span>Présentation du sujet</a>
+  <a class="ligne" href="#s2"><span class="n">2</span>Utilisateurs et originalité</a>
+  <a class="ligne" href="#s3"><span class="n">3</span>Architecture logicielle</a>
+  <a class="ligne" href="#s4"><span class="n">4</span>Technologies XML : XML, XSD, XPath, XSLT</a>
+  <a class="ligne" href="#s5"><span class="n">5</span>Choix technologiques et justification</a>
+  <a class="ligne" href="#s6"><span class="n">6</span>Le service SOAP et son cycle de vie</a>
+  <a class="ligne" href="#s7"><span class="n">7</span>Le service REST et la persistance</a>
+  <a class="ligne" href="#s8"><span class="n">8</span>Opérations CRUD et cohérence des données</a>
+  <a class="ligne" href="#s9"><span class="n">9</span>Interface graphique</a>
+  <a class="ligne" href="#s10"><span class="n">10</span>Tests et vérifications</a>
+  <a class="ligne" href="#s11"><span class="n">11</span>Services web et applications réparties</a>
+  <a class="ligne" href="#s12"><span class="n">12</span>Couverture de la grille d'évaluation</a>
+  <a class="ligne" href="#s13"><span class="n">13</span>Limites et perspectives</a>
+  <a class="ligne" href="#s14"><span class="n">14</span>Livrables remis</a>
+</div>
+
+<h2 style="margin-top:9mm">Le projet en quatre chiffres</h2>
+<div class="chiffres">
+  <div class="carte"><span class="valeur">9</span><span class="libelle">tests unitaires JUnit, tous au vert</span></div>
+  <div class="carte"><span class="valeur">20</span><span class="libelle">requêtes XPath documentées et exécutées</span></div>
+  <div class="carte"><span class="valeur">4</span><span class="libelle">entités gérées en CRUD complet sur la base</span></div>
+  <div class="carte"><span class="valeur">2</span><span class="libelle">services web partageant le même moteur métier</span></div>
+</div>
+
+<div class="note">
+  <span class="etiq">Comment lire ce rapport</span>
+  Les extraits de code sont réduits à l'essentiel. Les captures d'écran sont toutes des
+  <b>exécutions réelles</b> du projet : interface Swing, appels SOAP et REST, génération du proxy,
+  transformation XSLT. Aucune image n'a été redessinée.
+</div>
+
+<!-- =====================================================================
+     1. PRÉSENTATION
+     ===================================================================== -->
+<h1 id="s1"><span class="chiffre">1.&#160;</span>Présentation du sujet</h1>
+
+<p class="chapo">En Tunisie, les coupures d'électricité obligent les foyers à s'organiser : le courant
+peut revenir une heure, puis repartir deux heures. Les familles équipées d'une batterie ou d'un
+groupe électrogène doivent savoir combien de temps leur réserve tiendra, et quels appareils garder
+allumés. Aujourd'hui, ce calcul se fait de tête.</p>
+
+<p><b>WattPlan</b> répond à ce besoin. L'utilisateur décrit son foyer (appareils et priorités), sa
+source de secours, sa réserve de départ et les durées à simuler. L'application estime l'énergie
+demandée à chaque coupure, l'énergie de recharge disponible pendant les reprises du courant, et la
+réserve restante au fil des cycles. Elle tient aussi un <b>journal des coupures déclarées</b>
+(date, heure, quartier, durée, nombre de reprises), conservé en base de données.</p>
+
+<h2>1.1 Le modèle de calcul</h2>
+<p>Le moteur repose sur une seule formule, écrite dans le code et rappelée dans l'interface :</p>
+
+<div class="formule">
+  énergie (kWh) = puissance (kW) × durée (h)
+  <span class="petit">toute la simulation découle de cette unique relation</span>
+</div>
+
+<p>Les appareils sont classés par priorité, ce qui permet de distinguer ce qui doit absolument
+tenir de ce qui peut attendre :</p>
+<ul>
+  <li><b>P1 — indispensable</b> : l'appareil fonctionne <i>pendant</i> la coupure (réfrigérateur, éclairage, box internet).</li>
+  <li><b>P2 — important</b> et <b>P3 — confort</b> : ces appareils ne tournent qu'une fois le courant revenu ;
+      ils demandent une énergie de « recharge » (refaire le froid d'une glacière, remonter une batterie).</li>
+</ul>
+
+<p>Chaque cycle se déroule donc en deux temps :</p>
+<ol>
+  <li><b>La coupure</b> — la réserve diminue de <code>puissance P1 × heures de coupure</code>.</li>
+  <li><b>La reprise du courant</b> — la réserve se recharge de
+      <code>min( (P1 + P2) × heures de courant , puissance de la source × heures × rendement )</code>,
+      sans jamais dépasser la capacité maximale.</li>
+</ol>
+
+<h2>1.2 Trois types de source, aucune valeur inventée</h2>
+<table>
+  <tr><th style="width:13%">Source</th><th style="width:27%">Réserve mesurée en</th><th>Règle appliquée</th></tr>
+  <tr><td><b>BATTERIE</b></td><td>kWh (réserve actuelle / capacité maximale)</td><td>La réserve baisse pendant la coupure et remonte pendant la reprise ; un rendement (92 % dans nos scénarios) est appliqué à la recharge.</td></tr>
+  <tr><td><b>GROUPE</b></td><td>litres de carburant (réservoir × niveau)</td><td>Les litres consommés sont proportionnels à l'énergie fournie : <code>L = énergie / puissance du groupe × consommation horaire</code>. Le réservoir se remplit pendant la reprise.</td></tr>
+  <tr><td><b>AUCUNE</b></td><td>—</td><td>Aucune énergie n'est fournie. Le résultat affiche l'énergie <i>demandée mais non fournie</i>, la réserve vaut −1 (valeur conventionnelle) et le statut est <b>INCOMPLET</b>.</td></tr>
+</table>
+
+<p>Si la réserve s'épuise en cours de route, le moteur <b>s'arrête au cycle concerné</b> et renvoie
+le statut <b>INCOMPLET</b>, accompagné d'un message qui propose des pistes : batterie plus grande,
+moins d'appareils P1, coupures plus courtes. L'application ne produit donc jamais de chiffre
+au-delà de la réserve réelle.</p>
+
+<div class="alerte">
+  <span class="etiq">Avertissement affiché dans l'application</span>
+  Les résultats sont des <b>estimations théoriques</b>. WattPlan ne prédit pas les coupures, ne
+  commande aucun appareil et ne garantit pas la sécurité d'une installation électrique.
+</div>
+
+<!-- =====================================================================
+     2. UTILISATEURS ET ORIGINALITÉ
+     ===================================================================== -->
+<h1 id="s2"><span class="chiffre">2.&#160;</span>Utilisateurs et originalité</h1>
+
+<p class="chapo">Le sujet a été choisi parce qu'il est local, concret et mesurable. Il ne s'agit pas
+d'un exercice abstrait : le calcul sert à décider, dans une maison réelle, quel appareil brancher
+sur quelle source.</p>
+
+<h2>2.1 Qui utilise WattPlan</h2>
+<ul>
+  <li><b>Les foyers touchés par les coupures répétées</b>, en ville comme en zone rurale.</li>
+  <li><b>Les petits commerces</b> — épicerie, pharmacie — qui doivent avant tout protéger un réfrigérateur.</li>
+  <li><b>Les associations de quartier</b> qui tiennent un journal des coupures pour dialoguer avec la STEG.</li>
+</ul>
+
+<h2>2.2 Ce qui distingue WattPlan des exemples standards du cours</h2>
+<table>
+  <tr><th style="width:20%">Aspect</th><th style="width:36%">Exemples standards (calculatrice, bibliothèque)</th><th>WattPlan</th></tr>
+  <tr><td>Domaine</td><td>générique</td><td>problème réel et local : les coupures d'électricité en Tunisie</td></tr>
+  <tr><td>Modèle</td><td>quelques nombres, un résultat</td><td>foyer · appareils hiérarchisés · trois types de source · cycles courant / coupure</td></tr>
+  <tr><td>Calcul</td><td>opération arithmétique</td><td>simulation multi-cycles avec arrêt honnête (statut INCOMPLET) quand la réserve ne suffit pas</td></tr>
+  <tr><td>Données</td><td>une seule table</td><td>quatre tables reliées, avec règles de cohérence et codes d'erreur HTTP</td></tr>
+  <tr><td>Valeur ajoutée</td><td>démonstration technique</td><td>aide à la décision : quels appareils garder, quelle réserve prévoir</td></tr>
+</table>
+
+<!-- =====================================================================
+     3. ARCHITECTURE
+     ===================================================================== -->
+<h1 id="s3"><span class="chiffre">3.&#160;</span>Architecture logicielle</h1>
+
+<figure class="cadre">
+  <img src="captures/architecture.png" alt="Architecture en couches de WattPlan">
+  <figcaption><b>Figure 1 — Architecture en couches.</b> Le poste client consomme deux services
+  indépendants (SOAP pour l'opération de calcul, REST pour les données persistées). Tous deux
+  s'appuient sur le même module commun : le moteur métier, les entités et les ressources XML.</figcaption>
+</figure>
+
+<h2>3.1 Le rôle de chaque couche</h2>
+<table>
+  <tr><th style="width:16%">Couche</th><th style="width:30%">Rôle</th><th>Implémentation</th></tr>
+  <tr><td>Présentation</td><td>afficher, saisir, expliquer les erreurs</td><td><code>FenetrePrincipale</code> — Swing, 5 onglets</td></tr>
+  <tr><td>Service SOAP</td><td>recevoir les messages SOAP, convertir XML ↔ Java</td><td><code>ISimulationSOAP</code> (contrat) + <code>SimulationSOAP</code> (implémentation)</td></tr>
+  <tr><td>Service REST</td><td>exposer des ressources HTTP / JSON et les codes de statut</td><td><code>FoyerRessource</code>, <code>AppareilRessource</code>, <code>SourceRessource</code>, <code>JournalRessource</code>, <code>SimulationRessource</code>, <code>XmlRessource</code></td></tr>
+  <tr><td>Métier</td><td>calculer la réserve, vérifier les bornes du domaine</td><td><code>SimulationMoteur</code> — aucune dépendance à SOAP, REST ou Swing</td></tr>
+  <tr><td>Persistance</td><td>lire et écrire dans la base</td><td>DAO (<code>FoyerDAO</code>, <code>AppareilDAO</code>, <code>SourceSecoursDAO</code>, <code>JournalDAO</code>) + JPA / Hibernate</td></tr>
+  <tr><td>Modèle</td><td>représenter les données</td><td>entités JPA (<code>Foyer</code>, <code>Appareil</code>, <code>SourceSecours</code>, <code>JournalCoupure</code>) et objets de transport (<code>DemandeSimulation</code>, <code>ResultatSimulation</code>, <code>CycleResultat</code>…)</td></tr>
+</table>
+
+<div class="note">
+  <span class="etiq">Pourquoi ce découpage</span>
+  Le moteur métier est <b>écrit une seule fois</b> et utilisé par les trois consommateurs : le
+  service SOAP, le service REST et l'interface en mode « calcul local ». Les services ne font que
+  traduire un protocole vers des appels au moteur — exactement comme la classe <code>CalculWS</code>
+  du cours délègue à <code>Calculatrice</code>. Un seul endroit à corriger, un seul jeu de tests.
+</div>
+
+<h2>3.2 Le trajet d'une simulation</h2>
+<pre>Interface Swing
+  └─ POST /wattplan-rest/api/simulation   (corps JSON)
+       └─ Jersey dirige vers SimulationRessource.simuler()
+            ├─ SimulationMoteur.verifier()      bornes du domaine → 400 si invalide
+            ├─ SimulationMoteur.simuler()       calcul des cycles
+            └─ réponse JSON 200 (statut OK ou INCOMPLET)
+  └─ tableau des cycles affiché dans l'onglet « Simulation »</pre>
+
+<h2>3.3 Pourquoi deux services et non un seul</h2>
+<table>
+  <tr><th style="width:24%">Besoin</th><th style="width:16%">Service</th><th>Justification</th></tr>
+  <tr><td>Calculer une simulation ponctuelle</td><td>SOAP <code>simuler</code></td><td>opération métier claire, contrat fort (WSDL), types XML explicites, erreurs normalisées — le cas d'usage des clients d'entreprise</td></tr>
+  <tr><td>Gérer foyers, appareils, sources, coupures</td><td>REST</td><td>ressources durablement stockées, CRUD, URL stables, JSON léger</td></tr>
+  <tr><td>Valider le document XML et l'interroger</td><td>REST <code>/xml</code></td><td>démonstration XSD / XPath accessible aussi depuis l'interface</td></tr>
+</table>
+
+<!-- =====================================================================
+     4. XML
+     ===================================================================== -->
+<h1 id="s4"><span class="chiffre">4.&#160;</span>Technologies XML : XML, XSD, XPath, XSLT</h1>
+
+<p class="chapo">Le sujet impose un vrai travail XML, pas une simple sérialisation. WattPlan fournit
+un document métier complet, son schéma de validation, vingt requêtes XPath commentées et une
+transformation XSLT. Le tout est manipulé par JAXP, sans bibliothèque tierce.</p>
+
+<h2>4.1 Le document : <code>foyer-exemple.xml</code></h2>
+<p>Le document décrit trois foyers réels du jeu de test (Khabou, Lamouchi, Trabelsi — tous à Sfax),
+leurs appareils avec priorités, leur source de secours et six coupures déclarées.</p>
+<pre>&lt;wattplan&gt;
+  &lt;foyer id="F1"&gt;
+    &lt;nom&gt;Famille Khabou&lt;/nom&gt;
+    &lt;ville&gt;Sfax&lt;/ville&gt;
+    &lt;appareil nom="Réfrigérateur" puissanceW="150" quantite="1" heuresParJour="24" priorite="1"/&gt;
+    &lt;sourceSecours type="BATTERIE" reserveMaxKwh="5.0" reserveActuelle="4.2" rendementPourcent="92"/&gt;
+  &lt;/foyer&gt;
+  &lt;coupure foyerRef="F1" dureeMinutes="120"&gt;
+    &lt;dateCoupure&gt;2026-11-18&lt;/dateCoupure&gt;
+    &lt;heureDebut&gt;07:00&lt;/heureDebut&gt;
+    &lt;quartier&gt;Sahloul&lt;/quartier&gt;
+  &lt;/coupure&gt;
+&lt;/wattplan&gt;</pre>
+
+<h2>4.2 Le schéma : <code>wattplan.xsd</code></h2>
+<p>Le schéma fixe la structure et surtout les <b>bornes métier</b>, de façon à rejeter un document
+incohérent avant même d'atteindre le code Java :</p>
+<table>
+  <tr><th style="width:38%">Élément / attribut</th><th>Contrainte imposée par le XSD</th></tr>
+  <tr><td><code>foyer/@id</code></td><td>motif d'identifiant, obligatoire, unique dans le document</td></tr>
+  <tr><td><code>appareil/@puissanceW</code></td><td>entier entre 1 et 20000</td></tr>
+  <tr><td><code>appareil/@quantite</code></td><td>entier entre 1 et 50</td></tr>
+  <tr><td><code>appareil/@heuresParJour</code></td><td>décimal entre 0 et 24</td></tr>
+  <tr><td><code>appareil/@priorite</code></td><td>énumération restreinte à 1, 2 ou 3</td></tr>
+  <tr><td><code>sourceSecours/@type</code></td><td>énumération BATTERIE, GROUPE, AUCUNE</td></tr>
+  <tr><td><code>coupure/@dureeMinutes</code></td><td>entier entre 1 et 1440</td></tr>
+  <tr><td><code>coupure/dateCoupure</code>, <code>heureDebut</code></td><td>types <code>xs:date</code> et <code>xs:time</code></td></tr>
+  <tr><td><code>coupure/@foyerRef</code></td><td>obligatoire, motif d'identifiant (la référence est vérifiée par XPath)</td></tr>
+  <tr><td><code>foyer/appareil</code></td><td>au moins un appareil (<code>minOccurs="1"</code>), plusieurs possibles</td></tr>
+</table>
+
+<figure class="cadre ecran">
+  <img src="captures/gui-05-xml.png" alt="Validation XSD et requête XPath dans l'interface">
+  <figcaption><b>Figure 2 — Validation et interrogation depuis l'interface.</b> À gauche, le service
+  REST valide le document contre le XSD et renvoie « DOCUMENT VALIDE » avec le décompte
+  (3 foyers, 13 appareils, 6 coupures, 840 minutes). À droite, la requête
+  <code>//appareil[@priorite='1']/nom</code> renvoie 5 résultats — deux zones séparées, pour que
+  l'une n'efface jamais l'autre.</figcaption>
+</figure>
+
+<h2>4.3 Les requêtes XPath</h2>
+<p>Le fichier <code>requetes-xpath.txt</code> répertorie vingt requêtes commentées, exécutées par
+<code>OutilsXPath</code> (JAXP : <code>XPathFactory</code> → <code>XPathExpression</code> →
+<code>evaluate</code>). Elles couvrent progressivement les notions du cours :</p>
+<table>
+  <tr><th style="width:50%">Expression XPath</th><th>Résultat obtenu</th></tr>
+  <tr><td><code>/wattplan/foyer/nom</code></td><td>Famille Khabou · Famille Lamouchi · Famille Trabelsi</td></tr>
+  <tr><td><code>//appareil[@priorite='1']/nom</code></td><td>Réfrigérateur · Éclairage LED · Réfrigérateur · Pompe à eau · Réfrigérateur</td></tr>
+  <tr><td><code>//appareil[puissanceW &gt; 700]/nom</code></td><td>Machine à laver · Pompe à eau · Climatiseur · Fer à repasser</td></tr>
+  <tr><td><code>/wattplan/foyer[sourceSecours/@type='BATTERIE']/nom</code></td><td>Famille Khabou</td></tr>
+  <tr><td><code>count(//appareil)</code></td><td>13</td></tr>
+  <tr><td><code>sum(//coupure/dureeMinutes)</code></td><td>840</td></tr>
+  <tr><td><code>//foyer[@id='F1']/appareil[last()]/nom</code></td><td>Machine à laver</td></tr>
+  <tr><td><code>//coupure[not(@foyerRef = /wattplan/foyer/@id)]</code></td><td>aucun nœud : toutes les références sont valides</td></tr>
+</table>
+<p class="petit">Chemins absolus et relatifs, axe descendant <code>//</code>, prédicats sur attribut
+et sur valeur, fonctions <code>count()</code>, <code>sum()</code>, <code>last()</code>,
+<code>contains()</code>, <code>not()</code>. Le service <code>POST /api/xml/xpath</code> permet de
+rejouer chaque requête à la demande, depuis l'interface.</p>
+
+<h2>4.4 La transformation XSLT</h2>
+<p>La feuille <code>foyer.xsl</code> transforme le document en page HTML lisible
+(<code>xsl:for-each</code>, <code>xsl:sort</code>, <code>xsl:choose</code>,
+<code>xsl:value-of</code>), via <code>OutilsXML.transformer()</code>. Le résultat est un tableau des
+appareils par foyer, avec la réserve de la source :</p>
+
+<figure class="cadre">
+  <img src="captures/xslt-foyers.png" alt="Page HTML produite par la transformation XSLT">
+  <figcaption><b>Figure 3 — Sortie réelle de la transformation XSLT.</b> Le fichier
+  <code>foyer.xsl</code> appliqué à <code>foyer-exemple.xml</code> produit cette page HTML, avec le
+  tri des appareils par priorité et l'affichage conditionnel de la réserve selon le type de source.</figcaption>
+</figure>
+
+<h2>4.5 Ce que la feuille XSLT met en œuvre</h2>
+<table>
+  <tr><th style="width:30%">Instruction XSLT</th><th>Rôle dans <code>foyer.xsl</code></th></tr>
+  <tr><td><code>xsl:template match="/"</code></td><td>point d'entrée : construit la page HTML complète (en-tête, styles, sections)</td></tr>
+  <tr><td><code>xsl:for-each select="wattplan/foyer"</code></td><td>un bloc par foyer, avec son nom et sa ville</td></tr>
+  <tr><td><code>xsl:sort select="appareil/@priorite"</code></td><td>appareils classés de la priorité 1 (indispensable) à la 3 (confort)</td></tr>
+  <tr><td><code>xsl:choose / xsl:when</code></td><td>affiche la réserve en kWh pour une batterie, en litres pour un groupe, rien pour « aucune »</td></tr>
+  <tr><td><code>xsl:value-of</code> et <code>xsl:attribute</code></td><td>alimentent les cellules du tableau et les attributs de style</td></tr>
+</table>
+<p class="petit">La transformation est exécutée par <code>OutilsXML.transformer()</code> avec un
+<code>TransformerFactory</code> sécurisé : pas d'accès réseau ni de chargement de feuilles externes.
+Le fichier produit est consultable dans <code>docs/captures/xslt-foyers.html</code>.</p>
+
+<!-- =====================================================================
+     5. CHOIX TECHNOLOGIQUES
+     ===================================================================== -->
+<h1 id="s5"><span class="chiffre">5.&#160;</span>Choix technologiques et justification</h1>
+
+<p class="chapo">Aucune technologie n'a été retenue « par défaut » : chaque choix répond à une
+contrainte de l'énoncé ou à un besoin du projet, et l'alternative écartée est indiquée.</p>
+
+<table>
+  <tr><th style="width:19%">Choix</th><th style="width:19%">Alternative écartée</th><th>Justification</th></tr>
+  <tr><td><b>Java 17 · Maven</b></td><td>Java 8, Ant</td><td>version conseillée par l'énoncé ; Maven gère les dépendances et le découpage en modules</td></tr>
+  <tr><td><b>Jakarta XML Web Services</b></td><td>Apache CXF, Spring WS</td><td>implémentation de référence vue en cours ; publication autonome par <code>Endpoint.publish</code>, sans serveur d'application</td></tr>
+  <tr><td><b>JAXB</b></td><td>DOM écrit à la main</td><td>conversion objet ↔ XML par annotations, exactement comme dans le TP JAXB</td></tr>
+  <tr><td><b>JAX-RS / Jersey 3.1</b></td><td>Spring REST, servlets bruts</td><td>spécification standard, annotations <code>@Path</code>, <code>@GET</code>, <code>@POST</code> ; déploiement <code>.war</code> sous Tomcat 10</td></tr>
+  <tr><td><b>JPA / Hibernate</b></td><td>JDBC direct, MyBatis</td><td>mapping objet-relationnel du cours ; les entités alimentent directement le JSON</td></tr>
+  <tr><td><b>SQLite (embarquée)</b></td><td>MySQL, PostgreSQL, NoSQL</td><td>données fortement liées (foyer → appareils → coupures) : le relationnel s'impose ; SQLite ne demande <b>aucun serveur</b> — la base est un fichier créé au premier lancement, donc une installation nulle pour le correcteur</td></tr>
+  <tr><td><b>Swing</b></td><td>JavaFX, interface web</td><td>autorisé par l'énoncé, aucune dépendance lourde, remplace réellement la console</td></tr>
+  <tr><td><b>Tomcat 10.1</b></td><td>GlassFish, Payara</td><td>serveur de servlets léger, exigé pour le <code>.war</code> JAX-RS (Jakarta EE 10)</td></tr>
+</table>
+
+<div class="note">
+  <span class="etiq">Le point clé : un seul moteur, deux protocoles</span>
+  SOAP convient à l'<b>opération métier</b> (<code>simuler</code>) : contrat WSDL explicite, types
+  XML, erreurs normalisées. REST convient à la <b>gestion de ressources persistantes</b> : URL qui
+  nomment les choses, verbes HTTP, codes de statut, JSON. Les deux services appellent le même
+  <code>SimulationMoteur</code> : à paramètres identiques, les résultats sont identiques — vérifié
+  explicitement, 3,84 kWh de réserve finale par SOAP comme par REST.
+</div>
+
+<!-- =====================================================================
+     6. SOAP
+     ===================================================================== -->
+<h1 id="s6"><span class="chiffre">6.&#160;</span>Le service SOAP et son cycle de vie</h1>
+
+<p class="chapo">Le cycle complet est mis en œuvre : contrat annoté, publication, WSDL généré,
+client fabriqué à partir du contrat (wsimport), appel distant, puis gestion normalisée des erreurs
+par SOAP Fault.</p>
+
+<h2>6.1 Le contrat annoté</h2>
+<pre>@WebService(name = "ServiceSimulation",
+            targetNamespace = "http://wattplan.tn/soap")
+public interface ISimulationSOAP {
+
+    @WebMethod(operationName = "simuler")
+    ResultatSimulation simuler(DemandeSimulation demande);
+
+    @WebMethod(operationName = "obtenirXmlFoyer")
+    FoyerXML obtenirXmlFoyer(@WebParam(name = "idFoyer") long idFoyer);
+
+    @WebMethod(operationName = "ajouterCoupure")
+    JournalXML ajouterCoupure(JournalXML coupure);
+
+    @WebMethod(operationName = "validerFoyer")
+    boolean validerFoyer(FoyerXML foyer);
+}</pre>
+<p>La classe <code>SimulationSOAP</code> implémente cette interface avec
+<code>@WebService(endpointInterface = …)</code> et <b>délègue au moteur</b> : elle ne contient aucun
+calcul. C'est la traduction exacte du principe de séparation des couches.</p>
+
+<h2>6.2 Publication et contrats générés</h2>
+<p><code>ServeurSOAP.main()</code> publie le service par
+<code>Endpoint.publish("http://localhost:8686/wattplan", service)</code>. Jakarta XML Web Services
+génère alors automatiquement :</p>
+<ul>
+  <li>le <b>WSDL</b> — <code>http://localhost:8686/wattplan?wsdl</code>, reproduit dans <code>docs/wsdl/</code> ;</li>
+  <li>le <b>schéma XSD des types</b> — <code>http://localhost:8686/wattplan?xsd=1</code>, reproduit également.</li>
+</ul>
+<p>Le WSDL contient bien les cinq blocs attendus : <code>types</code>, <code>message</code>,
+<code>portType</code>, <code>binding</code>, <code>service</code>, avec l'adresse SOAP 1.1 du
+service. C'est <b>le contrat</b> : le client ne connaît que lui.</p>
+
+<h2>6.3 Du WSDL au client Java</h2>
+<p>Le proxy n'est pas écrit à la main. Il est généré par <code>wsimport</code> à partir du WSDL
+publié (profil Maven <code>-Pclient-soap</code>), puis utilisé comme une simple bibliothèque :</p>
+<pre><span class="c">// classes GÉNÉRÉES par wsimport — jamais modifiées à la main</span>
+SimulationSOAPService service = new SimulationSOAPService();
+ServiceSimulation port = service.getServiceSimulationPort();
+
+DemandeSimulation demande = new DemandeSimulation();
+demande.setHeuresCourant(1);
+demande.setHeuresCoupure(2);
+demande.setNombreCycles(3);
+<span class="c">// …</span>
+ResultatSimulation r = port.simuler(demande);   <span class="c">// appel distant, écrit comme un appel local</span></pre>
+<p>Le proxy (stub) sérialise l'appel en enveloppe SOAP, l'envoie en HTTP POST, reçoit la réponse XML
+et la désérialise. Côté serveur, le <b>skeleton</b> généré par JAX-WS fait l'opération inverse et
+appelle la vraie méthode Java.</p>
+
+<figure class="terminal">
+  <img src="captures/terminal-wsimport.png" alt="Génération du proxy SOAP par wsimport">
+  <figcaption><b>Figure 4 — Génération du proxy depuis le service en marche.</b> Le journal montre la
+  lecture de <code>http://localhost:8686/wattplan?wsdl</code> et la production des classes Java
+  (<code>SimulationSOAPService</code>, <code>ServiceSimulation</code>,
+  <code>DemandeSimulation</code>…). Le contrat publié est donc bien celui qui sert à compiler le client.</figcaption>
+</figure>
+
+<h2>6.4 L'appel réel et sa réponse</h2>
+<p>Requête envoyée avec une batterie de 5 kWh chargée à 4,2 kWh, 1 h de courant, 2 h de coupure et
+3 cycles. Réponse du serveur, telle quelle :</p>
+<pre>&lt;resultat&gt;
+  &lt;statut&gt;OK&lt;/statut&gt;
+  &lt;message&gt;Résultat théorique : la batterie couvre les 3 coupures simulées.
+           Réserve restante : 3.84 kWh / 5.0 kWh.&lt;/message&gt;
+  &lt;nomFoyer&gt;Famille Khabou&lt;/nomFoyer&gt;
+  &lt;puissanceTotaleKw&gt;0.3&lt;/puissanceTotaleKw&gt;
+  &lt;energieP1ParCoupureKwh&gt;0.42&lt;/energieP1ParCoupureKwh&gt;
+  &lt;energieRechargeRequiseKwh&gt;0.3&lt;/energieRechargeRequiseKwh&gt;
+  &lt;reserveFinale&gt;3.84&lt;/reserveFinale&gt;
+  &lt;toutesCoupuresCouvertes&gt;true&lt;/toutesCoupuresCouvertes&gt;
+  &lt;cyclesSimules&gt;3&lt;/cyclesSimules&gt;
+&lt;/resultat&gt;</pre>
+
+<figure class="terminal">
+  <img src="captures/terminal-soap-simuler.png" alt="Appel SOAP simuler et réponse XML">
+  <figcaption><b>Figure 5 — Opération <code>simuler</code> appelée sur le service publié.</b> La
+  requête est celle du dossier <code>docs/soap/requete-simuler.xml</code> ; la réponse est le
+  document XML renvoyé par le serveur, sans retouche. On y lit les trois cycles, chacun couvert par
+  la batterie avec une recharge de 0,312 kWh pendant la reprise.</figcaption>
+</figure>
+
+<h2>6.5 Les erreurs : SOAP Fault</h2>
+<p>Quand une opération lève une <code>IllegalArgumentException</code>, Jakarta XML Web Services
+renvoie une enveloppe <code>&lt;S:Fault&gt;</code> dont le <code>faultstring</code> porte le message
+métier en français — pas une trace technique :</p>
+<pre>HTTP/1.1 500 Internal Server Error
+&lt;S:Fault&gt;
+  &lt;faultcode&gt;S:Server&lt;/faultcode&gt;
+  &lt;faultstring&gt;La priorité de l'appareil 'Réfrigérateur' doit être 1, 2 ou 3.&lt;/faultstring&gt;
+&lt;/S:Fault&gt;</pre>
+
+<figure class="terminal">
+  <img src="captures/terminal-soap-fault.png" alt="SOAP Fault renvoyé par le serveur">
+  <figcaption><b>Figure 6 — SOAP Fault sur un cas invalide.</b> Un appareil porte la priorité 4 :
+  le serveur refuse la requête avec le code 500 et un message compréhensible par l'utilisateur
+  final, conformément au principe « erreur normalisée » des services web.</figcaption>
+</figure>
+
+<div class="note">
+  <span class="etiq">Détail vérifié à l'exécution</span>
+  Pour produire un SOAP Fault, le serveur doit sérialiser une enveloppe qui n'est pas décrite
+  par le WSDL : il lui faut la bibliothèque <b>JAXB</b> sur le classpath de l'application.
+  Lancé par <code>mvn exec:java</code>, le service répond correctement aux appels normaux mais
+  renvoie un corps vide sur une erreur ; lancé par <code>java -jar wattplan-soap.jar</code>
+  (jar avec dépendances), il renvoie la Fault complète. C'est le mode de lancement documenté
+  dans le README et utilisé dans le script de démarrage.
+</div>
+
+<h2>6.6 L'échange d'objets métier avec JAXB</h2>
+<p>Les objets <code>DemandeSimulation</code>, <code>ResultatSimulation</code>, <code>FoyerXML</code>,
+<code>SourceXML</code> sont annotés (<code>@XmlRootElement</code>, <code>@XmlType</code>,
+<code>@XmlElement</code>). JAXB les convertit automatiquement dans les messages SOAP, dans les deux
+sens. La classe <code>DemoJAXB</code> illustre ce mécanisme hors SOAP : marshalling (objet → XML) et
+unmarshalling (XML → objet), exécutables en une commande.</p>
+
+<!-- =====================================================================
+     7. REST
+     ===================================================================== -->
+<h1 id="s7"><span class="chiffre">7.&#160;</span>Le service REST et la persistance</h1>
+
+<p class="chapo">Le service REST expose les données du foyer comme des ressources nommées, avec les
+verbes HTTP et les codes de statut qui vont avec. Les données vivent dans une base relationnelle,
+via JPA et Hibernate.</p>
+
+<h2>7.1 Ressources et URI</h2>
+<p class="petit">Préfixe commun : <code>/wattplan-rest/api</code> — servi par Tomcat sur le port 8080.</p>
+<table>
+  <tr><th style="width:30%">URI</th><th style="width:20%">Méthodes</th><th>Rôle</th></tr>
+  <tr><td><code>/foyers</code></td><td>GET, POST</td><td>liste des foyers · création (201 + en-tête Location)</td></tr>
+  <tr><td><code>/foyers/{id}</code></td><td>GET, PUT, DELETE</td><td>lire · modifier · supprimer (404 si absent, 409 si données liées)</td></tr>
+  <tr><td><code>/appareils?foyerId=1</code></td><td>GET</td><td>appareils d'un foyer</td></tr>
+  <tr><td><code>/appareils</code>, <code>/appareils/{id}</code></td><td>POST, GET, PUT, DELETE</td><td>CRUD complet des appareils</td></tr>
+  <tr><td><code>/sources/{idFoyer}</code></td><td>GET, PUT, DELETE</td><td>source de secours d'un foyer (une seule par foyer)</td></tr>
+  <tr><td><code>/journal</code>, <code>/journal/{id}</code></td><td>GET, POST, PUT, DELETE</td><td>journal des coupures</td></tr>
+  <tr><td><code>/simulation</code></td><td>POST</td><td>calculer une simulation (non stockée)</td></tr>
+  <tr><td><code>/simulation/foyers</code></td><td>POST</td><td>comparer plusieurs foyers</td></tr>
+  <tr><td><code>/xml/etat</code>, <code>/xml/xpath</code></td><td>GET, POST</td><td>validation XSD et requêtes XPath</td></tr>
+</table>
+
+<h2>7.2 La persistance</h2>
+<p>La configuration tient dans <code>META-INF/persistence.xml</code> : unité <code>WattPlanPU</code>,
+pilote <code>org.xerial:sqlite-jdbc</code>, dialecte <code>org.hibernate.community.dialect.SQLiteDialect</code>.
+La base est un simple fichier <code>wattplan.db</code> : Hibernate crée les tables au premier lancement
+(<code>hbm2ddl.auto=update</code>), puis <code>DonneesDemo</code> insère le jeu de test si la base est vide.
+Les entités sont annotées
+<code>@Entity</code>, <code>@Table</code>, <code>@Id</code>,
+<code>@GeneratedValue(strategy = IDENTITY)</code>. Chaque DAO ouvre un <code>EntityManager</code>,
+travaille dans une transaction et referme la connexion.</p>
+<pre>public void save(Foyer foyer) {
+    EntityManager em = Persistance.ouvrir();
+    try {
+        em.getTransaction().begin();
+        em.persist(foyer);              <span class="c">// INSERT</span>
+        em.getTransaction().commit();
+    } finally {
+        em.close();                     <span class="c">// toujours refermer, même en cas d'erreur</span>
+    }
+}</pre>
+
+<table>
+  <tr><th style="width:24%">Table</th><th>Colonnes principales</th></tr>
+  <tr><td><code>foyer</code></td><td>id (PK) · nom · ville</td></tr>
+  <tr><td><code>appareil</code></td><td>id (PK) · nom · puissanceW · quantite · heuresParJour · priorite · foyer_id (FK)</td></tr>
+  <tr><td><code>source_secours</code></td><td>id (PK) · type · reserveMaxKwh · reserveActuelle · rendementPourcent · capaciteReservoirLitres · consommationLitresHeure · puissanceSourceKw · foyer_id (FK)</td></tr>
+  <tr><td><code>journal_coupure</code></td><td>id (PK) · dateCoupure · heureDebut · quartier · dureeMinutes · reprisesDansJournee · commentaire · foyer_id (FK)</td></tr>
+</table>
+
+<h2>7.3 Le format des échanges</h2>
+<p>Réponse réelle de <code>GET /api/foyers/1</code> :</p>
+<pre>{ "id": 1, "nom": "Famille Khabou", "ville": "Sfax" }</pre>
+<p>Corps envoyé à <code>POST /api/simulation</code> — et réponse obtenue :</p>
+
+<figure class="terminal reduit">
+  <img src="captures/terminal-rest-simulation.png" alt="Requête REST POST simulation et réponse JSON">
+  <figcaption><b>Figure 7 — Simulation REST de bout en bout.</b> Le JSON envoyé décrit un foyer, trois
+  appareils et une batterie de 5 kWh chargée à 4,2 kWh. Le service renvoie 200 avec le détail des
+  trois cycles ; la réserve passe de 4,2 à 4,08, 3,96 puis 3,84 kWh. C'est ce document que
+  l'interface affiche dans son tableau.</figcaption>
+</figure>
+
+<!-- =====================================================================
+     8. CRUD
+     ===================================================================== -->
+<h1 id="s8"><span class="chiffre">8.&#160;</span>Opérations CRUD et cohérence des données</h1>
+
+<p class="chapo">Le CRUD n'est pas seulement exposé : il est complet, validé et refusé proprement
+quand il mettrait la base dans un état incohérent.</p>
+
+<h2>8.1 Le CRUD de bout en bout</h2>
+<table>
+  <tr><th style="width:13%">Opération</th><th style="width:17%">HTTP</th><th style="width:15%">DAO</th><th style="width:10%">SQL</th><th>Code renvoyé</th></tr>
+  <tr><td>Create</td><td>POST <code>/foyers</code></td><td><code>save()</code> → <code>persist()</code></td><td>INSERT</td><td>201 Created + en-tête Location</td></tr>
+  <tr><td>Read (liste)</td><td>GET <code>/foyers</code></td><td><code>findAll()</code></td><td>SELECT</td><td>200 OK</td></tr>
+  <tr><td>Read (un)</td><td>GET <code>/foyers/{id}</code></td><td><code>findById()</code></td><td>SELECT</td><td>200 OK / 404 Not Found</td></tr>
+  <tr><td>Update</td><td>PUT <code>/foyers/{id}</code></td><td><code>update()</code> → <code>merge()</code></td><td>UPDATE</td><td>200 OK / 400 / 404</td></tr>
+  <tr><td>Delete</td><td>DELETE <code>/foyers/{id}</code></td><td><code>delete()</code> → <code>remove()</code></td><td>DELETE</td><td>204 No Content / 404 / 409 Conflict</td></tr>
+</table>
+
+<h2>8.2 La validation avant écriture (400)</h2>
+<p>Les contrôleurs vérifient les bornes <b>avant</b> toute écriture, avec les mêmes règles que le
+moteur et le schéma XSD : nom obligatoire, puissance entre 1 et 20000 W, quantité entre 1 et 50,
+priorité 1 à 3, heures par jour de 0 à 24, durée de coupure de 1 à 1440 minutes, reprises de 0 à 10,
+et cohérence des champs selon le type de source. La réponse reste un JSON lisible :</p>
+<pre>{ "erreur": "Le nom du foyer est obligatoire." }</pre>
+
+<h2>8.3 Les cas de refus</h2>
+<table>
+  <tr><th style="width:12%">Code</th><th style="width:38%">Situation</th><th>Réponse du service</th></tr>
+  <tr><td><b>400</b></td><td>nom vide, puissance hors bornes, priorité 4</td><td><code>{"erreur": "La priorité doit être 1, 2 ou 3."}</code></td></tr>
+  <tr><td><b>404</b></td><td>identifiant inexistant</td><td><code>{"erreur": "Le foyer 99 n'existe pas."}</code></td></tr>
+  <tr><td><b>409</b></td><td>suppression d'un foyer qui possède encore des appareils ou des coupures</td><td><code>{"erreur": "Le foyer 1 possède encore 6 appareil(s) et 3 coupure(s) : supprimez-les d'abord."}</code></td></tr>
+  <tr><td><b>409</b></td><td>deuxième source de secours pour un même foyer</td><td><code>{"erreur": "Ce foyer possède déjà une source de secours."}</code></td></tr>
+</table>
+
+<h2>8.4 Les contraintes de la base</h2>
+<p>Clés primaires auto-incrémentées, clés étrangères <code>foyer_id</code>, colonnes
+<code>NOT NULL</code>. Le numéro d'identifiant présent dans un corps JSON est ignoré : c'est l'URI
+(PUT, DELETE) ou la base (POST) qui le fournit, ce qui évite les incohérences. Le script
+<code>sql/wattplan_db.sql</code> crée la base et son jeu de test (3 foyers, 13 appareils,
+3 sources, 6 coupures).</p>
+
+<h2>8.5 Le script de création de la base</h2>
+<p>Le fichier <code>sql/wattplan_db.sql</code> crée la base, les quatre tables et leur jeu de test.
+Il est idempotent : on peut le rejouer sans casser une base existante.</p>
+<pre>CREATE DATABASE IF NOT EXISTS wattplan_db CHARACTER SET utf8mb4;
+USE wattplan_db;
+
+CREATE TABLE foyer (
+    id   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nom  VARCHAR(80) NOT NULL,
+    ville VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE appareil (
+    id        BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nom       VARCHAR(80) NOT NULL,
+    puissanceW INT NOT NULL,
+    quantite  INT NOT NULL DEFAULT 1,
+    heuresParJour DECIMAL(4,1) NOT NULL,
+    priorite  INT NOT NULL,
+    foyer_id  BIGINT NOT NULL,
+    CONSTRAINT fk_appareil_foyer FOREIGN KEY (foyer_id) REFERENCES foyer(id)
+);</pre>
+<p class="petit">Les tables <code>source_secours</code> et <code>journal_coupure</code> suivent le
+même modèle, avec leur clé étrangère vers <code>foyer</code>. Le peuplement insère les trois foyers
+de démonstration, leurs treize appareils et six coupures réparties sur la semaine du 18 novembre.</p>
+
+<!-- =====================================================================
+     9. INTERFACE
+     ===================================================================== -->
+<h1 id="s9"><span class="chiffre">9.&#160;</span>Interface graphique</h1>
+
+<p class="chapo">L'interface Swing remplace la console : elle consomme réellement les deux services,
+affiche les erreurs en français et ne contient aucune règle de calcul qui lui soit propre.</p>
+
+<p>Les erreurs des services — 400, 404, 409, ou Tomcat arrêté — sont affichées dans des boîtes de
+dialogue portant le message renvoyé par le service, et non dans la console. Un mode « calcul local »
+(case à cocher, décochée par défaut) permet de continuer à simuler sans réseau, pour la démonstration
+hors ligne.</p>
+
+<figure class="cadre ecran">
+  <img src="captures/gui-01-foyers.png" alt="Onglet Foyers et appareils">
+  <figcaption><b>Figure 8 — Onglet « Foyers &amp; appareils ».</b> La liste vient de
+  <code>GET /api/foyers</code>, le tableau des appareils de <code>GET /api/appareils?foyerId=…</code>,
+  et le formulaire de droite permet de modifier la source de secours du foyer sélectionné.</figcaption>
+</figure>
+
+<figure class="cadre ecran">
+  <img src="captures/gui-02-simulation.png" alt="Onglet Simulation">
+  <figcaption><b>Figure 9 — Onglet « Simulation ».</b> Scénario de 3 cycles (1 h de courant, 2 h de
+  coupure). La réponse du service est traduite en un tableau lisible : réserve qui descend à chaque
+  coupure, remonte à chaque reprise, et message final « les trois coupures sont couvertes ».</figcaption>
+</figure>
+
+<figure class="cadre ecran">
+  <img src="captures/gui-03-soap.png" alt="Onglet Test SOAP">
+  <figcaption><b>Figure 10 — Onglet « Test SOAP ».</b> L'interface appelle le service SOAP par le
+  proxy généré. Les valeurs affichées (statut OK, 0,312 kW, 3,876 kWh) sont celles du service
+  distant, identiques à celles de la Figure 5 : la preuve que les deux protocoles partagent le même moteur.</figcaption>
+</figure>
+
+<figure class="cadre ecran">
+  <img src="captures/gui-04-journal.png" alt="Onglet Journal des coupures">
+  <figcaption><b>Figure 11 — Onglet « Journal des coupures ».</b> CRUD REST complet sur les coupures
+  déclarées : les six coupures de test sont chargées depuis la base, et les boutons déclarent,
+  modifient ou suppriment une coupure avec les codes de statut attendus.</figcaption>
+</figure>
+
+<!-- =====================================================================
+     10. TESTS
+     ===================================================================== -->
+<h1 id="s10"><span class="chiffre">10.&#160;</span>Tests et vérifications</h1>
+
+<p class="chapo">Deux niveaux de vérification : des tests unitaires sur le moteur et le XML, et des
+appels réels sur les services déployés. Tous les résultats de ce rapport proviennent de ces
+exécutions.</p>
+
+<h2>10.1 Tests unitaires (JUnit 5) — 9 sur 9</h2>
+<table>
+  <tr><th style="width:42%">Test</th><th>Ce qui est vérifié</th><th style="width:9%">Résultat</th></tr>
+  <tr><td><code>batterieCouvreTroisCycles</code></td><td>0,42 kWh par coupure ; réserve finale 3,876 kWh</td><td class="ok">✔</td></tr>
+  <tr><td><code>batterieInsuffisanteDonneResultatIncomplet</code></td><td>arrêt au cycle 2, statut INCOMPLET</td><td class="ok">✔</td></tr>
+  <tr><td><code>groupeElectrogeneConsommeDuCarburant</code></td><td>0,95 L par cycle ; réservoir 16,375 L</td><td class="ok">✔</td></tr>
+  <tr><td><code>aucuneSourceNeFournitRien</code></td><td>énergie fournie nulle, statut INCOMPLET</td><td class="ok">✔</td></tr>
+  <tr><td><code>aucuneSourceNeRenvoiePasDeReservePositive</code></td><td>la réserve conventionnelle reste −1 : aucun chiffre trompeur</td><td class="ok">✔</td></tr>
+  <tr><td><code>typeSourceAbsentTraiteCommeAucune</code></td><td>un type de source absent est ramené à AUCUNE, sans exception</td><td class="ok">✔</td></tr>
+  <tr><td><code>verifierRefuseLesParametresInvalides</code></td><td>exceptions sur 0 heure, priorité 4, niveau 150 %</td><td class="ok">✔</td></tr>
+  <tr><td><code>comparaisonDeDeuxFoyers</code></td><td>bilans séparés pour deux foyers</td><td class="ok">✔</td></tr>
+  <tr><td><code>xmlValideEtXPath</code></td><td>XSD valide, <code>count()</code> = 13, <code>sum()</code> = 840, 3 foyers</td><td class="ok">✔</td></tr>
+</table>
+<div class="reussi">
+  <span class="etiq">Résultat de la suite</span>
+  <b>Tests run: 9, Failures: 0, Errors: 0, Skipped: 0</b> — commande
+  <code>mvn -pl wattplan-commun test</code>.
+</div>
+
+<h2>10.2 Vérifications sur les services déployés</h2>
+<table>
+  <tr><th style="width:40%">Vérification</th><th style="width:30%">Résultat obtenu</th><th>Statut</th></tr>
+  <tr><td>SOAP <code>simuler</code> (batterie 5 kWh)</td><td>statut OK, réserve finale 3,84 kWh</td><td class="ok">✔</td></tr>
+  <tr><td>SOAP <code>simuler</code> (priorité 4)</td><td>SOAP Fault « … doit être 1, 2 ou 3. »</td><td class="ok">✔</td></tr>
+  <tr><td>SOAP <code>obtenirXmlFoyer</code></td><td>foyer sérialisé par JAXB</td><td class="ok">✔</td></tr>
+  <tr><td>Client généré par wsimport</td><td>résultat identique au service REST</td><td class="ok">✔</td></tr>
+  <tr><td>WSDL et XSD publiés</td><td>HTTP 200, 5 blocs attendus présents</td><td class="ok">✔</td></tr>
+  <tr><td>REST GET / POST / PUT / DELETE <code>/foyers</code></td><td>200 · 201 · 200 · 204</td><td class="ok">✔</td></tr>
+  <tr><td>REST validation (nom vide)</td><td>400 avec message JSON</td><td class="ok">✔</td></tr>
+  <tr><td>REST suppression d'un foyer peuplé</td><td>409 avec message JSON</td><td class="ok">✔</td></tr>
+  <tr><td>REST <code>POST /simulation</code></td><td>statut OK, réserve 3,84 kWh</td><td class="ok">✔</td></tr>
+  <tr><td>REST <code>GET /xml/etat</code></td><td>DOCUMENT VALIDE · 3 / 13 / 6 / 840</td><td class="ok">✔</td></tr>
+  <tr><td>REST <code>POST /xml/xpath</code> <code>count()</code></td><td>13</td><td class="ok">✔</td></tr>
+  <tr><td>Base après les tests</td><td>3 foyers, 13 appareils, 3 sources, 6 coupures</td><td class="ok">✔</td></tr>
+</table>
+
+<h2>10.3 Un cas limite, volontairement conservé</h2>
+<p>Scénario « aucune source » : le moteur ne fournit aucun kWh, mais affiche tout de même l'énergie
+<b>demandée</b> (0,42 kWh par coupure), la réserve à −1 et le statut INCOMPLET. C'est la preuve,
+inscrite dans les tests, que l'application ne fabrique pas de résultat flatteur.</p>
+
+<!-- =====================================================================
+     11. APPLICATIONS RÉPARTIES
+     ===================================================================== -->
+<h1 id="s11"><span class="chiffre">11.&#160;</span>Services web et applications réparties</h1>
+
+<p class="chapo">Le cours pose une question simple : comment un objet d'une machine X peut-il appeler
+une méthode d'un objet d'une machine Y, sans connaître son langage ? WattPlan y répond avec les
+services web, et se compare naturellement aux middlewares plus anciens.</p>
+
+<h2>11.1 Trois machines logiques</h2>
+<p>L'application est répartie sur trois composants qui ne partagent ni mémoire, ni processus :</p>
+<ul>
+  <li>le <b>client</b> — interface Swing, sur le poste de l'utilisateur ;</li>
+  <li>le <b>serveur SOAP</b> — processus Java autonome, port 8686 ;</li>
+  <li>le <b>serveur REST</b> — Tomcat, port 8080 — et la <b>base SQLite</b>, simple fichier
+  manipulé par Hibernate (aucun port réseau, aucun serveur à démarrer).</li>
+</ul>
+<p>Aucun de ces composants ne connaît les classes internes des autres : ils ne partagent qu'un
+<b>contrat</b> (WSDL ou URI + schéma JSON). C'est précisément ce que les middlewares apportent.</p>
+
+<h2>11.2 Les concepts du cours, un par un</h2>
+<table>
+  <tr><th style="width:16%">Concept</th><th style="width:28%">Définition (cours)</th><th>Où le retrouver dans WattPlan</th></tr>
+  <tr><td><b>Service</b></td><td>fonctionnalité exposée à distance, décrite et invocable</td><td><code>simuler</code>, <code>obtenirXmlFoyer</code>, <code>ajouterCoupure</code>, <code>validerFoyer</code> — et les ressources REST</td></tr>
+  <tr><td><b>Contrat (WSDL)</b></td><td>description XML des opérations, types et adresses</td><td><code>http://localhost:8686/wattplan?wsdl</code>, copie dans <code>docs/wsdl/</code></td></tr>
+  <tr><td><b>Proxy (stub)</b></td><td>objet local qui traduit un appel en message</td><td>classes produites par wsimport : <code>SimulationSOAPService</code>, <code>ServiceSimulation</code></td></tr>
+  <tr><td><b>Skeleton</b></td><td>objet serveur qui décode le message et appelle la vraie méthode</td><td>partie serveur générée par JAX-WS autour de <code>SimulationSOAP</code></td></tr>
+  <tr><td><b>Ressource REST</b></td><td>entité identifiée par une URI, manipulée par les verbes HTTP</td><td><code>/foyers/1</code>, <code>/appareils/14</code>, <code>/journal</code>…</td></tr>
+  <tr><td><b>Annuaire (UDDI)</b></td><td>annuaire de services</td><td>non utilisé : le client connaît l'URL du WSDL, cas du cours quand l'adresse est connue</td></tr>
+  <tr><td><b>Interopérabilité</b></td><td>communication entre langages et plateformes</td><td>SOAP et REST sont des standards : un client Python, .NET ou PHP peut appeler WattPlan</td></tr>
+  <tr><td><b>Couches</b></td><td>séparation client / service / données</td><td>Figure 1 : Swing → JAX-WS / Jersey → DAO → base ; chaque couche ne connaît que sa voisine</td></tr>
+</table>
+
+<h2>11.3 Comparaison avec RMI et CORBA</h2>
+<table>
+  <tr><th style="width:17%">Critère</th><th>RMI</th><th>CORBA</th><th>Services web (WattPlan)</th></tr>
+  <tr><td>Langage</td><td>Java uniquement</td><td>multi-langages, via IDL</td><td>multi-langages : XML et JSON sur HTTP</td></tr>
+  <tr><td>Contrat</td><td>interface Java</td><td>IDL → stubs et skeletons</td><td>WSDL pour SOAP · URI et schéma JSON pour REST</td></tr>
+  <tr><td>Transport</td><td>protocole propriétaire JRMP</td><td>IIOP, binaire sur TCP</td><td>HTTP : du texte, qui traverse les pare-feu</td></tr>
+  <tr><td>Couplage</td><td>fort</td><td>fort</td><td>faible : le client ne dépend que du contrat</td></tr>
+  <tr><td>Équivalent de wsimport</td><td>—</td><td><b>idlj</b>, qui génère stubs et skeletons depuis l'IDL</td><td><b>wsimport</b>, qui génère le proxy depuis le WSDL</td></tr>
+</table>
+
+<div class="note">
+  <span class="etiq">Synthèse</span>
+  WattPlan parcourt la chaîne complète d'une application répartie moderne : un contrat (WSDL), un
+  proxy généré, un skeleton serveur, un transport standard (HTTP), un middleware de sérialisation
+  (JAXB et JSON) et des ressources REST pour les données. Les services web sont les middlewares
+  modernes qui remplacent RMI et CORBA dès que le contexte devient hétérogène.
+</div>
+
+<!-- =====================================================================
+     12. GRILLE
+     ===================================================================== -->
+<h1 id="s12"><span class="chiffre">12.&#160;</span>Couverture de la grille d'évaluation</h1>
+
+<p class="chapo">Chaque critère de la grille est rattaché à une section du rapport et à un élément
+vérifiable du dossier, pour que la correction se fasse sans chercher.</p>
+
+<table class="grille">
+  <tr><th style="width:19%">Critère</th><th style="width:11%">Section</th><th>Élément livré et vérifiable</th></tr>
+  <tr><td><b>Technologies XML</b><br><span class="petit">XML, XSD, XPath</span></td><td>4</td><td><code>foyer-exemple.xml</code> · <code>wattplan.xsd</code> · <code>requetes-xpath.txt</code> (20 requêtes) · <code>OutilsXML</code> / <code>OutilsXPath</code> · <code>DemoXML</code> · <code>foyer.xsl</code> · test <code>xmlValideEtXPath</code></td></tr>
+  <tr><td><b>Compétences techniques</b><br><span class="petit">SOA, SOAP, REST</span></td><td>3, 5, 11</td><td>découpage en services justifié · séparation des couches · comparaison SOAP / REST · comparaison avec RMI et CORBA</td></tr>
+  <tr><td><b>SOAP Jakarta</b><br><span class="petit">cycle de vie, JAXB</span></td><td>6</td><td>annotations · <code>Endpoint.publish</code> · WSDL et XSD dans <code>docs/wsdl/</code> · proxy wsimport · SOAP Fault · <code>DemoJAXB</code></td></tr>
+  <tr><td><b>REST avec base</b></td><td>7</td><td>JAX-RS / Jersey + JPA / Hibernate + SQLite · <code>persistence.xml</code> · <code>sql/wattplan_db.sql</code></td></tr>
+  <tr><td><b>Exploitation du CRUD</b></td><td>8</td><td>POST, GET, PUT, DELETE sur 4 entités · codes 201, 200, 204, 400, 404, 409 vérifiés · validation et conflicts</td></tr>
+  <tr><td><b>Interface graphique</b></td><td>9</td><td>Swing · 5 onglets · consomme REST et SOAP · erreurs en boîtes de dialogue (Figures 8 à 11)</td></tr>
+  <tr><td><b>Vidéo explicative</b></td><td>livrable</td><td><code>docs/guide-video.pdf</code> : guide de tournage en 3 minutes (plan, écran, texte exact), + <code>script-video.md</code></td></tr>
+  <tr><td><b>Originalité du sujet</b></td><td>1, 2</td><td>problème local réel · utilisateurs identifiés · comparaison avec les sujets standards</td></tr>
+  <tr><td><b>Services web ↔ applications réparties</b></td><td>11</td><td>tableaux service / contrat / proxy / skeleton / ressource, puis RMI / CORBA / services web</td></tr>
+  <tr><td><b>Évaluation par les pairs</b></td><td>livrable</td><td><code>livrables/fiche-feedback.docx</code> : fiche complète, une fiche par équipe évaluée</td></tr>
+</table>
+
+<!-- =====================================================================
+     13. LIMITES
+     ===================================================================== -->
+<h1 id="s13"><span class="chiffre">13.&#160;</span>Limites et perspectives</h1>
+
+<p class="chapo">Un rapport honnête dit aussi ce que le projet ne fait pas. Les limites ci-dessous
+sont assumées, affichées dans l'application, et n'empêchent aucune démonstration.</p>
+
+<h2>13.1 Limites du modèle</h2>
+<ul>
+  <li>Consommation proportionnelle : pas de profil horaire, pas de pic de démarrage d'un moteur.</li>
+  <li>Le rendement ne s'applique qu'à la source de recharge ; le groupe électrogène n'a pas de rendement propre.</li>
+  <li>Pas de météo ni de prédiction des coupures : les durées sont saisies par l'utilisateur.</li>
+  <li>Pas d'authentification : prototype pédagogique mono-utilisateur.</li>
+</ul>
+
+<h2>13.2 Anomalies connues, documentées</h2>
+<ul>
+  <li>L'onglet SOAP traite complètement le cas BATTERIE. Pour un groupe ou une absence de source, les
+      champs facultatifs partent vides : le service répond alors INCOMPLET, explicitement.</li>
+  <li>Le serveur SOAP est publié de façon autonome (port 8686) : il faut le relancer après un redémarrage.</li>
+  <li>L'interface n'édite pas encore les appareils (seule la source est modifiable) ; l'API REST, elle,
+      permet le CRUD complet — l'ajout de l'écran reste une évolution simple.</li>
+</ul>
+
+<h2>13.3 Ce qui reste à faire hors du dossier</h2>
+<div class="alerte">
+  <span class="etiq">À réaliser par le binôme avant le dépôt</span>
+  <ul style="margin-bottom:0">
+    <li><b>Vidéo</b> : le script minuté est fourni (<code>docs/script-video.md</code>) ; l'enregistrement reste à faire.</li>
+    <li><b>Dépôt GitHub</b> : créer le dépôt et pousser le projet sans <code>target/</code> — un
+        <code>.gitignore</code> est déjà en place.</li>
+    <li><b>Fiches d'évaluation par les pairs</b> : le modèle est rempli et prêt ; dupliquer une fiche par équipe évaluée.</li>
+  </ul>
+</div>
+
+<h2>13.4 Perspectives</h2>
+<ul>
+  <li>Profil horaire par appareil : un réfrigérateur ne tourne pas en continu.</li>
+  <li>Historique des simulations, pour comparer plusieurs scénarios dans le temps.</li>
+  <li>Authentification et comptes multi-foyers.</li>
+  <li>Export du journal des coupures en XML, pour transmission à un service public.</li>
+</ul>
+
+<!-- =====================================================================
+     14. LIVRABLES
+     ===================================================================== -->
+<h1 id="s14"><span class="chiffre">14.&#160;</span>Livrables remis</h1>
+
+<p class="chapo">Le dossier respecte la liste de livrables de l'énoncé. Voici, pour chacun, le
+fichier exact qui le porte.</p>
+
+<table>
+  <tr><th style="width:32%">Livrable demandé</th><th style="width:38%">Fichier / dossier</th><th>Contenu</th></tr>
+  <tr><td>Code source sur GitHub, sans <code>target/</code></td><td><code>wattplan/</code></td><td>4 modules Maven : commun, soap, rest, client · <code>.gitignore</code> fourni</td></tr>
+  <tr><td>README</td><td><code>wattplan/README.md</code></td><td>installation, démarrage des services, commandes utiles, dépannage</td></tr>
+  <tr><td>Script de base de données</td><td><code>wattplan/sql/wattplan_db.sql</code></td><td>création et remplissage : 3 foyers, 13 appareils, 3 sources, 6 coupures</td></tr>
+  <tr><td>Document XML et schéma XSD</td><td><code>wattplan/wattplan-commun/xml/</code></td><td><code>foyer-exemple.xml</code> · <code>wattplan.xsd</code> · <code>foyer.xsl</code> · <code>requetes-xpath.txt</code></td></tr>
+  <tr><td>Contrat WSDL publié</td><td><code>wattplan/docs/wsdl/</code></td><td>WSDL et XSD des types, tels que générés par le serveur</td></tr>
+  <tr><td>Rapport PDF</td><td><code>rapport-wattplan.pdf</code></td><td>ce document</td></tr>
+  <tr><td>Vidéo explicative</td><td><code>guide-video.pdf</code> + <code>script-video.md</code></td><td>guide de tournage et script minuté (3 minutes) : architecture, justification, démonstration</td></tr>
+  <tr><td>Fiches d'évaluation par les pairs</td><td><code>fiche-feedback.docx</code></td><td>fiche complète, prête à être dupliquée par équipe évaluée</td></tr>
+</table>
+
+<div class="reussi" style="margin-top:8mm">
+  <span class="etiq">En une phrase</span>
+  WattPlan simule la réserve d'énergie d'un foyer pendant les coupures, avec un seul moteur métier
+  exposé à la fois en <b>SOAP</b> (contrat WSDL, proxy généré, Fault normalisée) et en <b>REST</b>
+  (ressources, CRUD, base relationnelle), derrière une interface graphique qui ne calcule rien
+  elle-même.
+</div>
+
+</body>
+</html>

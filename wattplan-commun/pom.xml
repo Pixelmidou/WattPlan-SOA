@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Module "commun" : code partagé par tous les autres modules.
+  - les entités JPA (qui servent aussi d'objets JSON pour REST)
+  - les objets DTO (DemandeSimulation, ResultatSimulation)
+  - le moteur de calcul (SimulationMoteur) : logique métier pure, sans base de données
+  - les outils XML (validation XSD, XPath, XSLT) basés sur JAXP
+  Aucune dépendance vers SOAP, REST ou Swing : ce module reste autonome.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.wattplan</groupId>
+        <artifactId>wattplan</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>wattplan-commun</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <!-- Annotations JPA (@Entity, @Table, @Id...) utilisées par les entités -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+        <!-- Annotations JAXB (@XmlRootElement, @XmlElement...) : les objets de
+             simulation sont ainsi convertis automatiquement en XML dans SOAP
+             (même principe que la classe Model.Resultat du cours JAXB) -->
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+        </dependency>
+        <!-- Tests unitaires du moteur de calcul et des outils XML -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

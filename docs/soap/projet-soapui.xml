@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  Projet SoapUI prêt à importer (File > Import Project)
+  ============================================================================
+  Ce fichier décrit le projet SOAP WattPlan et 4 requêtes de test :
+    1. simuler (cas batterie, réponse attendue statut OK)
+    2. simuler (cas erreur priorité 4 -> SOAP Fault)
+    3. obtenirXmlFoyer (démonstration JAXB)
+    4. validerFoyer (validation des bornes)
+  Il faut lancer le serveur SOAP avant :  mvn -pl wattplan-soap exec:java
+  Les requêtes reprennent exactement les messages vérifiés pendant le
+  développement (voir docs/soap/requete-simuler.xml).
+-->
+<con:soapui-project id="wattplan-soapui" name="WattPlan SOAP" soapui-version="5.7.0"
+                    xmlns:con="http://eviware.com/soapui/config">
+    <con:settings/>
+    <con:interface xsi:type="con:WsdlInterface" id="wattplan-iface" wsaVersion="NONE"
+                   name="ServiceSimulation" type="wsdl"
+                   soapVersion="1.1" anonymous="optional" definition="http://localhost:8686/wattplan?wsdl"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <con:settings/>
+        <con:endpoints>
+            <con:endpoint>http://localhost:8686/wattplan</con:endpoint>
+        </con:endpoints>
+        <con:operation id="op-simuler" isOneWay="false" action="" name="simuler" bindingOperationName="simuler" type="Request-Response" inputName="" outputName="">
+            <con:settings/>
+            <con:call id="call-simuler" name="simuler - batterie Khabou">
+                <con:settings/>
+                <con:encoding>UTF-8</con:encoding>
+                <con:endpoint>http://localhost:8686/wattplan</con:endpoint>
+                <con:request name="simuler (batterie)" id="req-simuler" mediaType="text/xml" postQueryString="false">
+                    <con:settings/>
+                    <con:request><![CDATA[<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://soap.wattplan.tn/">
+  <S:Body>
+    <w:simuler>
+      <demande>
+        <nomFoyer>Famille Khabou</nomFoyer>
+        <heuresCourant>1.0</heuresCourant>
+        <heuresCoupure>2.0</heuresCoupure>
+        <nombreCycles>3</nombreCycles>
+        <typeSource>BATTERIE</typeSource>
+        <reserveDepart>4.2</reserveDepart>
+        <capaciteMax>5.0</capaciteMax>
+        <puissanceSourceKw>1.2</puissanceSourceKw>
+        <rendementPourcent>92.0</rendementPourcent>
+        <consommationLitresHeure>0.0</consommationLitresHeure>
+        <appareils>
+          <nom>Réfrigérateur</nom>
+          <puissanceW>150.0</puissanceW>
+          <quantite>1</quantite>
+          <priorite>1</priorite>
+        </appareils>
+        <appareils>
+          <nom>Éclairage LED</nom>
+          <puissanceW>10.0</puissanceW>
+          <quantite>6</quantite>
+          <priorite>1</priorite>
+        </appareils>
+        <appareils>
+          <nom>Ventilateur</nom>
+          <puissanceW>45.0</puissanceW>
+          <quantite>2</quantite>
+          <priorite>2</priorite>
+        </appareils>
+      </demande>
+    </w:simuler>
+  </S:Body>
+</S:Envelope>]]></con:request>
+                    <con:assertion type="Simple Not Contains" id="assert-ok">
+                        <con:configuration>
+                            <token>INCOMPLET</token>
+                        </con:configuration>
+                    </con:assertion>
+                </con:request>
+            </con:call>
+            <con:call id="call-erreur" name="simuler - priorite 4 (SOAP Fault)">
+                <con:settings/>
+                <con:encoding>UTF-8</con:encoding>
+                <con:endpoint>http://localhost:8686/wattplan</con:endpoint>
+                <con:request name="simuler (erreur priorité 4)" id="req-erreur" mediaType="text/xml" postQueryString="false">
+                    <con:settings/>
+                    <con:request><![CDATA[<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://soap.wattplan.tn/">
+  <S:Body>
+    <w:simuler>
+      <demande>
+        <nomFoyer>Test erreur</nomFoyer>
+        <heuresCourant>1.0</heuresCourant>
+        <heuresCoupure>2.0</heuresCoupure>
+        <nombreCycles>1</nombreCycles>
+        <typeSource>BATTERIE</typeSource>
+        <reserveDepart>4.2</reserveDepart>
+        <capaciteMax>5.0</capaciteMax>
+        <puissanceSourceKw>1.2</puissanceSourceKw>
+        <rendementPourcent>92.0</rendementPourcent>
+        <consommationLitresHeure>0.0</consommationLitresHeure>
+        <appareils>
+          <nom>Réfrigérateur</nom>
+          <puissanceW>150.0</puissanceW>
+          <quantite>1</quantite>
+          <priorite>4</priorite>
+        </appareils>
+      </demande>
+    </w:simuler>
+  </S:Body>
+</S:Envelope>]]></con:request>
+                </con:request>
+            </con:call>
+        </con:operation>
+        <con:operation id="op-xml" isOneWay="false" action="" name="obtenirXmlFoyer" bindingOperationName="obtenirXmlFoyer" type="Request-Response">
+            <con:settings/>
+            <con:call id="call-xml" name="obtenirXmlFoyer (JAXB)">
+                <con:settings/>
+                <con:encoding>UTF-8</con:encoding>
+                <con:endpoint>http://localhost:8686/wattplan</con:endpoint>
+                <con:request name="obtenirXmlFoyer (JAXB)" id="req-xml" mediaType="text/xml" postQueryString="false">
+                    <con:settings/>
+                    <con:request><![CDATA[<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://soap.wattplan.tn/">
+  <S:Body>
+    <w:obtenirXmlFoyer>
+      <foyer>
+        <nom>Famille Khabou</nom>
+        <ville>Sfax</ville>
+        <appareils>
+          <nom>Réfrigérateur</nom>
+          <puissanceW>150.0</puissanceW>
+          <quantite>1</quantite>
+          <heuresParJour>24.0</heuresParJour>
+          <priorite>1</priorite>
+        </appareils>
+        <source>
+          <type>BATTERIE</type>
+          <reserveMaxKwh>5.0</reserveMaxKwh>
+          <reserveActuelleKwh>4.2</reserveActuelleKwh>
+          <rendementPourcent>92.0</rendementPourcent>
+          <capaciteReservoirLitres>0.0</capaciteReservoirLitres>
+          <reserveActuellePourcent>0.0</reserveActuellePourcent>
+          <consommationLitresHeure>0.0</consommationLitresHeure>
+          <puissanceKw>1.2</puissanceKw>
+        </source>
+      </foyer>
+    </w:obtenirXmlFoyer>
+  </S:Body>
+</S:Envelope>]]></con:request>
+                </con:request>
+            </con:call>
+        </con:operation>
+        <con:operation id="op-valider" isOneWay="false" action="" name="validerFoyer" bindingOperationName="validerFoyer" type="Request-Response">
+            <con:settings/>
+            <con:call id="call-valider" name="validerFoyer (OK)">
+                <con:settings/>
+                <con:encoding>UTF-8</con:encoding>
+                <con:endpoint>http://localhost:8686/wattplan</con:endpoint>
+                <con:request name="validerFoyer (OK)" id="req-valider" mediaType="text/xml" postQueryString="false">
+                    <con:settings/>
+                    <con:request><![CDATA[<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://soap.wattplan.tn/">
+  <S:Body>
+    <w:validerFoyer>
+      <foyer>
+        <nom>Famille Lamouchi</nom>
+        <ville>Sfax</ville>
+        <appareils>
+          <nom>Réfrigérateur</nom>
+          <puissanceW>200.0</puissanceW>
+          <quantite>1</quantite>
+          <heuresParJour>24.0</heuresParJour>
+          <priorite>1</priorite>
+        </appareils>
+        <source>
+          <type>AUCUNE</type>
+          <reserveMaxKwh>0.0</reserveMaxKwh>
+          <reserveActuelleKwh>0.0</reserveActuelleKwh>
+          <rendementPourcent>100.0</rendementPourcent>
+          <capaciteReservoirLitres>0.0</capaciteReservoirLitres>
+          <reserveActuellePourcent>0.0</reserveActuellePourcent>
+          <consommationLitresHeure>0.0</consommationLitresHeure>
+          <puissanceKw>0.0</puissanceKw>
+        </source>
+      </foyer>
+    </w:validerFoyer>
+  </S:Body>
+</S:Envelope>]]></con:request>
+                    <con:assertion type="Simple Contains" id="assert-valide">
+                        <con:configuration>
+                            <token>Foyer valide</token>
+                        </con:configuration>
+                    </con:assertion>
+                </con:request>
+            </con:call>
+        </con:operation>
+    </con:interface>
+    <con:settings/>
+</con:soapui-project>

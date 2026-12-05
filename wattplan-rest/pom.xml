@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Module "rest" : service web REST (JAX-RS / Jersey 3) connecté à une base
+  SQLite par JPA/Hibernate, packagé en fichier .war pour Apache Tomcat 10.1+.
+
+  Ressources exposées sous /wattplan-rest/api :
+    /foyers/{id}          GET            foyers (CRUD)
+    /foyers               GET, POST
+    /foyers/{id}          PUT, DELETE
+    /appareils            GET, POST
+    /appareils/{id}       GET, PUT, DELETE
+    /sources/{idFoyer}    GET, PUT       source de secours d'un foyer
+    /journal              GET, POST      journal des coupures
+    /journal/{id}         GET, PUT, DELETE
+    /simulation           POST           lancer une simulation (calcul non stocké)
+    /simulation/xpath     POST           exécuter une requête XPath sur le document XML
+    /xml/etat             GET            résultats des vérifications XML/XSD/XPath
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.wattplan</groupId>
+        <artifactId>wattplan</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>wattplan-rest</artifactId>
+    <packaging>war</packaging>
+
+    <dependencies>
+        <!-- Code partagé : entités JPA, moteur, outils XML -->
+        <dependency>
+            <groupId>tn.wattplan</groupId>
+            <artifactId>wattplan-commun</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Spécification JAX-RS (annotations @Path, @GET...) -->
+        <dependency>
+            <groupId>jakarta.ws.rs</groupId>
+            <artifactId>jakarta.ws.rs-api</artifactId>
+        </dependency>
+
+        <!-- Implémentation Jersey dans un conteneur de servlets (Tomcat) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+        </dependency>
+        <!-- Conversion automatique des objets Java en JSON -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-binding</artifactId>
+        </dependency>
+        <!-- Injection de dépendances utilisée en interne par Jersey 3 -->
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+        </dependency>
+
+        <!-- JPA (annotations) -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+        <!-- Hibernate : implémentation JPA qui écrit dans MySQL -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+        </dependency>
+        <!--
+          Tomcat embarqué : sert uniquement à lancer le service REST depuis IntelliJ,
+          sans installer de serveur Tomcat. Ces jars ne sont PAS livrés dans le .war
+          (voir <packagingExcludes> plus bas) : en production, c'est le Tomcat
+          installé qui fournit le conteneur de servlets.
+        -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${version.tomcat.embed}</version>
+        </dependency>
+
+        <!-- Pilote JDBC SQLite : la base est un simple fichier, aucun serveur à installer -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>${version.sqlite}</version>
+        </dependency>
+        <!-- Dialecte SQLite pour Hibernate (absent du coeur de Hibernate 6) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>wattplan-rest</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>${version.maven.war.plugin}</version>
+                <configuration>
+                    <!-- Les jars de Tomcat embarqué restent hors du livrable :
+                         le .war doit être déployé dans un Tomcat classique. -->
+                    <packagingExcludes>WEB-INF/lib/tomcat-embed-*.jar,WEB-INF/lib/tomcat-annotations-api-*.jar</packagingExcludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

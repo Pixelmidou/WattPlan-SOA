@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Module "soap" : service web SOAP "ServiceSimulation" exposé avec
+  Jakarta XML Web Services (annotations @WebService, @WebMethod, @WebParam)
+  et JAXB (conversion des objets métier en XML).
+
+  Il est publié de façon autonome par la classe ServeurSOAP
+  (Endpoint.publish) sur http://localhost:8686/wattplan?wsdl
+  -> aucun serveur d'application n'est nécessaire pour tester SOAP avec SoapUI.
+
+  Contenu :
+    - service/ISimulationSOAP      : le contrat (interface annotée)
+    - service/SimulationSOAP       : l'implémentation (délègue au moteur de calcul)
+    - modele/*                     : objets JAXB (FoyerXML, AppareilXML, SourceXML, JournalXML...)
+    - serveur/ServeurSOAP          : publication du service
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.wattplan</groupId>
+        <artifactId>wattplan</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>wattplan-soap</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <!-- Code partagé : entités, moteur de calcul, outils XML -->
+        <dependency>
+            <groupId>tn.wattplan</groupId>
+            <artifactId>wattplan-commun</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Jakarta XML Web Services : API + annotations -->
+        <dependency>
+            <groupId>jakarta.xml.ws</groupId>
+            <artifactId>jakarta.xml.ws-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.jws</groupId>
+            <artifactId>jakarta.jws-api</artifactId>
+        </dependency>
+
+        <!-- Implémentation de référence (publie le service, génère le WSDL) -->
+        <dependency>
+            <groupId>com.sun.xml.ws</groupId>
+            <artifactId>jaxws-rt</artifactId>
+        </dependency>
+
+        <!-- JAXB : conversion objets <-> XML dans les messages SOAP -->
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- java -jar wattplan-soap.jar (jar avec les dépendances)-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.7.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>tn.wattplan.soap.serveur.ServeurSOAP</mainClass>
+                        </manifest>
+                    </archive>
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                    <finalName>wattplan-soap</finalName>
+                    <appendAssemblyId>false</appendAssemblyId>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>jar-serveur</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

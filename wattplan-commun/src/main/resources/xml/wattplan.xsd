@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  WattPlan - Schéma XSD du document foyer-exemple.xml
+  ============================================================================
+  Ce schéma VALIDE la structure ET les valeurs :
+    - structure : ordre des éléments (xs:sequence), cardinalités (minOccurs) ;
+    - types : entiers, décimaux, dates, heures ;
+    - restrictions (facettes) :
+        * xs:minInclusive / xs:maxInclusive : bornes numériques
+        * xs:pattern  : format des identifiants (ex : F1, A12, C3)
+        * xs:enumeration : valeurs possibles de la priorité et du type de source
+        * xs:minLength / xs:maxLength : longueur des textes
+  Un document qui ne respecte pas une restriction est refusé par le validateur.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <!-- ==================================================================
+         1. TYPES SIMPLES (définis par restriction de types prédéfinis)
+         ================================================================== -->
+
+    <!-- Identifiant : une lettre suivie d'un ou deux chiffres (F1, A10, C2...) -->
+    <xs:simpleType name="idType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[FAC][0-9]{1,2}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Nom d'un foyer : de 2 à 60 caractères -->
+    <xs:simpleType name="nomFoyerType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="2"/>
+            <xs:maxLength value="60"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Ville ou quartier : de 2 à 40 caractères -->
+    <xs:simpleType name="villeType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="2"/>
+            <xs:maxLength value="40"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Puissance d'un appareil : entre 1 et 20000 watts -->
+    <xs:simpleType name="puissanceWType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="20000"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Quantité d'appareils identiques : entre 1 et 50 -->
+    <xs:simpleType name="quantiteType">
+        <xs:restriction base="xs:nonNegativeInteger">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="50"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Heures d'utilisation par jour : entre 0 et 24 -->
+    <xs:simpleType name="heuresParJourType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="24"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Priorité : uniquement 1 (indispensable), 2 (important) ou 3 (confort) -->
+    <xs:simpleType name="prioriteType">
+        <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Type de source de secours : trois valeurs possibles -->
+    <xs:simpleType name="typeSourceType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="BATTERIE"/>
+            <xs:enumeration value="GROUPE"/>
+            <xs:enumeration value="AUCUNE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Capacité en kWh : entre 0 et 1000 -->
+    <xs:simpleType name="capaciteKwhType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="1000"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Pourcentage : entre 0 et 100 -->
+    <xs:simpleType name="pourcentageType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="100"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Puissance en kW : entre 0 et 500 -->
+    <xs:simpleType name="puissanceKwType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="500"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Durée d'une coupure en minutes : entre 1 et 1440 (une journée) -->
+    <xs:simpleType name="dureeMinutesType">
+        <xs:restriction base="xs:positiveInteger">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="1440"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Nombre de reprises du courant dans la journée : entre 0 et 10 -->
+    <xs:simpleType name="reprisesType">
+        <xs:restriction base="xs:nonNegativeInteger">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="10"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Commentaire facultatif : 200 caractères maximum -->
+    <xs:simpleType name="commentaireType">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="200"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- ==================================================================
+         2. TYPES COMPLEXES (structures du document)
+         ================================================================== -->
+
+    <!-- Un appareil : attributs id et priorite, puis les 4 éléments dans l'ordre -->
+    <xs:complexType name="appareilType">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="puissanceW" type="puissanceWType"/>
+            <xs:element name="quantite" type="quantiteType"/>
+            <xs:element name="heuresParJour" type="heuresParJourType"/>
+        </xs:sequence>
+        <!-- id et priorite sont OBLIGATOIRES (use="required") -->
+        <xs:attribute name="id" type="idType" use="required"/>
+        <xs:attribute name="priorite" type="prioriteType" use="required"/>
+    </xs:complexType>
+
+    <!-- La source de secours : attribut type, puis des éléments OPTIONNELS
+         car tous les champs ne servent pas selon le type :
+         - batterie : reserveMaxKwh, reserveActuelleKwh, rendementPourcent, puissanceChargeurKw
+         - groupe   : capaciteReservoirLitres, reserveActuellePourcent,
+                      consommationLitresHeure, puissanceNominaleKw
+         - aucune   : reserveMaxKwh et reserveActuelleKwh valent 0 -->
+    <xs:complexType name="sourceSecoursType">
+        <xs:sequence>
+            <xs:element name="reserveMaxKwh" type="capaciteKwhType" minOccurs="0"/>
+            <xs:element name="reserveActuelleKwh" type="capaciteKwhType" minOccurs="0"/>
+            <xs:element name="rendementPourcent" type="pourcentageType" minOccurs="0"/>
+            <xs:element name="puissanceChargeurKw" type="puissanceKwType" minOccurs="0"/>
+            <xs:element name="capaciteReservoirLitres" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="reserveActuellePourcent" type="pourcentageType" minOccurs="0"/>
+            <xs:element name="consommationLitresHeure" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="puissanceNominaleKw" type="puissanceKwType" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="type" type="typeSourceType" use="required"/>
+    </xs:complexType>
+
+    <!-- Un foyer : attributs id et ville, au moins 1 appareil, une source -->
+    <xs:complexType name="foyerType">
+        <xs:sequence>
+            <xs:element name="nom" type="nomFoyerType"/>
+            <!-- minOccurs=1 : un foyer doit déclarer au moins un appareil -->
+            <xs:element name="appareil" type="appareilType" maxOccurs="unbounded"/>
+            <xs:element name="sourceSecours" type="sourceSecoursType"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="idType" use="required"/>
+        <xs:attribute name="ville" type="villeType" use="required"/>
+    </xs:complexType>
+
+    <!-- Une coupure déclarée dans le journal -->
+    <xs:complexType name="coupureType">
+        <xs:sequence>
+            <xs:element name="dateCoupure" type="xs:date"/>
+            <xs:element name="heureDebut" type="xs:time"/>
+            <xs:element name="quartier" type="villeType"/>
+            <xs:element name="dureeMinutes" type="dureeMinutesType"/>
+            <xs:element name="reprisesDansJournee" type="reprisesType"/>
+            <xs:element name="commentaire" type="commentaireType" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="idType" use="required"/>
+        <!-- foyerRef doit correspondre à l'id d'un foyer (vérifié aussi par requête XPath) -->
+        <xs:attribute name="foyerRef" type="idType" use="required"/>
+    </xs:complexType>
+
+    <!-- ==================================================================
+         3. ÉLÉMENT RACINE
+         ================================================================== -->
+
+    <xs:element name="wattplan">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="foyer" type="foyerType" maxOccurs="unbounded"/>
+                <xs:element name="journalCoupures">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="coupure" type="coupureType"
+                                        minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+            <!-- La version du format est obligatoire et fixée à 1.0 -->
+            <xs:attribute name="version" type="xs:string" use="required" fixed="1.0"/>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

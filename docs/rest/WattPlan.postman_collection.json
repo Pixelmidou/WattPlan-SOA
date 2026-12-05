@@ -1,0 +1,435 @@
+{
+  "info": {
+    "name": "WattPlan REST",
+    "description": "Collection Postman du service REST WattPlan (JAX-RS / Jersey + SQLite).\nURL de base : http://localhost:8080/wattplan-rest/api\nToutes les requêtes ont été testées après déploiement du fichier wattplan-rest.war sur Tomcat 10.1.\nExécuter dans l'ordre : Foyers -> Appareils -> Sources -> Journal -> Simulation -> XML.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080/wattplan-rest/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Foyers - GET tous",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/foyers",
+          "host": ["{{base}}"],
+          "path": ["foyers"]
+        }
+      }
+    },
+    {
+      "name": "Foyers - GET par id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/foyers/1",
+          "host": ["{{base}}"],
+          "path": ["foyers", "1"]
+        }
+      }
+    },
+    {
+      "name": "Foyers - GET id inexistant (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/foyers/99",
+          "host": ["{{base}}"],
+          "path": ["foyers", "99"]
+        }
+      }
+    },
+    {
+      "name": "Foyers - POST créer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Famille Ben Ali\",\n  \"ville\": \"Sousse\"\n}"
+        },
+        "url": {
+          "raw": "{{base}}/foyers",
+          "host": ["{{base}}"],
+          "path": ["foyers"]
+        }
+      }
+    },
+    {
+      "name": "Foyers - POST nom vide (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ville\": \"Sousse\"\n}"
+        },
+        "url": {
+          "raw": "{{base}}/foyers",
+          "host": ["{{base}}"],
+          "path": ["foyers"]
+        }
+      }
+    },
+    {
+      "name": "Foyers - PUT modifier",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Famille Khabou modifiée\",\n  \"ville\": \"Sfax\"\n}"
+        },
+        "url": {
+          "raw": "{{base}}/foyers/1",
+          "host": ["{{base}}"],
+          "path": ["foyers", "1"]
+        }
+      }
+    },
+    {
+      "name": "Foyers - DELETE (409 si appareils liés)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/foyers/1",
+          "host": ["{{base}}"],
+          "path": ["foyers", "1"]
+        }
+      }
+    },
+    {
+      "name": "Appareils - GET par foyer",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/appareils?foyerId=1",
+          "host": ["{{base}}"],
+          "path": ["appareils"],
+          "query": [
+            {
+              "key": "foyerId",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Appareils - POST créer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Ordinateur portable\",\n  \"puissanceW\": 65,\n  \"quantite\": 1,\n  \"heuresParJour\": 6,\n  \"priorite\": 2,\n  \"foyerId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base}}/appareils",
+          "host": ["{{base}}"],
+          "path": ["appareils"]
+        }
+      }
+    },
+    {
+      "name": "Appareils - PUT modifier",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Ordinateur portable\",\n  \"puissanceW\": 80,\n  \"quantite\": 1,\n  \"heuresParJour\": 8,\n  \"priorite\": 2,\n  \"foyerId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base}}/appareils/14",
+          "host": ["{{base}}"],
+          "path": ["appareils", "14"]
+        }
+      }
+    },
+    {
+      "name": "Appareils - DELETE",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/appareils/14",
+          "host": ["{{base}}"],
+          "path": ["appareils", "14"]
+        }
+      }
+    },
+    {
+      "name": "Sources - GET source du foyer 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/sources/1",
+          "host": ["{{base}}"],
+          "path": ["sources", "1"]
+        }
+      }
+    },
+    {
+      "name": "Sources - PUT modifier (batterie)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"BATTERIE\",\n  \"reserveMaxKwh\": 5.0,\n  \"reserveActuelle\": 4.2,\n  \"rendementPourcent\": 92,\n  \"puissanceSourceKw\": 1.2,\n  \"foyerId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base}}/sources/1",
+          "host": ["{{base}}"],
+          "path": ["sources", "1"]
+        }
+      }
+    },
+    {
+      "name": "Journal - GET toutes les coupures",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/journal",
+          "host": ["{{base}}"],
+          "path": ["journal"]
+        }
+      }
+    },
+    {
+      "name": "Journal - POST déclarer une coupure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dateCoupure\": \"2026-12-01\",\n  \"heureDebut\": \"08:00\",\n  \"quartier\": \"Sahloul\",\n  \"dureeMinutes\": 120,\n  \"reprisesDansJournee\": 2,\n  \"commentaire\": \"Test Postman\",\n  \"foyerId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base}}/journal",
+          "host": ["{{base}}"],
+          "path": ["journal"]
+        }
+      }
+    },
+    {
+      "name": "Journal - PUT modifier",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dateCoupure\": \"2026-12-01\",\n  \"heureDebut\": \"08:00\",\n  \"quartier\": \"Sahloul\",\n  \"dureeMinutes\": 150,\n  \"reprisesDansJournee\": 3,\n  \"commentaire\": \"Durée corrigée\",\n  \"foyerId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base}}/journal/7",
+          "host": ["{{base}}"],
+          "path": ["journal", "7"]
+        }
+      }
+    },
+    {
+      "name": "Journal - DELETE",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/journal/7",
+          "host": ["{{base}}"],
+          "path": ["journal", "7"]
+        }
+      }
+    },
+    {
+      "name": "Simulation - POST (batterie)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomFoyer\": \"Famille Khabou\",\n  \"heuresCourant\": 1,\n  \"heuresCoupure\": 2,\n  \"nombreCycles\": 3,\n  \"typeSource\": \"BATTERIE\",\n  \"reserveDepart\": 4.2,\n  \"capaciteMax\": 5.0,\n  \"puissanceSourceKw\": 1.2,\n  \"rendementPourcent\": 92,\n  \"appareils\": [\n    { \"nom\": \"Réfrigérateur\", \"puissanceW\": 150, \"quantite\": 1, \"priorite\": 1 },\n    { \"nom\": \"Éclairage LED\", \"puissanceW\": 10, \"quantite\": 6, \"priorite\": 1 },\n    { \"nom\": \"Ventilateur\", \"puissanceW\": 45, \"quantite\": 2, \"priorite\": 2 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base}}/simulation",
+          "host": ["{{base}}"],
+          "path": ["simulation"]
+        }
+      }
+    },
+    {
+      "name": "Simulation - POST (groupe électrogène)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomFoyer\": \"Famille Lamouchi\",\n  \"heuresCourant\": 1,\n  \"heuresCoupure\": 2,\n  \"nombreCycles\": 3,\n  \"typeSource\": \"GROUPE\",\n  \"reserveDepart\": 80,\n  \"capaciteMax\": 20,\n  \"puissanceSourceKw\": 3.0,\n  \"consommationLitresHeure\": 1.5,\n  \"appareils\": [\n    { \"nom\": \"Réfrigérateur\", \"puissanceW\": 200, \"quantite\": 1, \"priorite\": 1 },\n    { \"nom\": \"Pompe à eau\", \"puissanceW\": 750, \"quantite\": 1, \"priorite\": 1 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base}}/simulation",
+          "host": ["{{base}}"],
+          "path": ["simulation"]
+        }
+      }
+    },
+    {
+      "name": "Simulation - POST (aucune source)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomFoyer\": \"Famille Trabelsi\",\n  \"heuresCourant\": 1,\n  \"heuresCoupure\": 2,\n  \"nombreCycles\": 2,\n  \"typeSource\": \"AUCUNE\",\n  \"appareils\": [\n    { \"nom\": \"Réfrigérateur\", \"puissanceW\": 120, \"quantite\": 1, \"priorite\": 1 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base}}/simulation",
+          "host": ["{{base}}"],
+          "path": ["simulation"]
+        }
+      }
+    },
+    {
+      "name": "Simulation - POST paramètres invalides (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"heuresCourant\": 1,\n  \"heuresCoupure\": 0,\n  \"nombreCycles\": 3,\n  \"typeSource\": \"AUCUNE\",\n  \"appareils\": []\n}"
+        },
+        "url": {
+          "raw": "{{base}}/simulation",
+          "host": ["{{base}}"],
+          "path": ["simulation"]
+        }
+      }
+    },
+    {
+      "name": "Simulation - POST comparer deux foyers",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"noms\": [\"Foyer A\", \"Foyer B\"],\n  \"appareilsParFoyer\": [\n    [{ \"nom\": \"Petit réfrigérateur\", \"puissanceW\": 120, \"quantite\": 1, \"priorite\": 1 }],\n    [{ \"nom\": \"Grand réfrigérateur\", \"puissanceW\": 400, \"quantite\": 1, \"priorite\": 1 }]\n  ],\n  \"scenario\": {\n    \"heuresCourant\": 1, \"heuresCoupure\": 2, \"nombreCycles\": 2,\n    \"typeSource\": \"BATTERIE\", \"reserveDepart\": 4.2, \"capaciteMax\": 5,\n    \"puissanceSourceKw\": 1.2, \"rendementPourcent\": 92, \"appareils\": []\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base}}/simulation/foyers",
+          "host": ["{{base}}"],
+          "path": ["simulation", "foyers"]
+        }
+      }
+    },
+    {
+      "name": "XML - GET état (validation XSD)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/xml/etat",
+          "host": ["{{base}}"],
+          "path": ["xml", "etat"]
+        }
+      }
+    },
+    {
+      "name": "XML - POST requête XPath",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "//appareil[@priorite='1']/nom"
+        },
+        "url": {
+          "raw": "{{base}}/xml/xpath",
+          "host": ["{{base}}"],
+          "path": ["xml", "xpath"]
+        }
+      }
+    }
+  ]
+}

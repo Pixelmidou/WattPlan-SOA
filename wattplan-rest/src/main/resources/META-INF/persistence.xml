@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  Configuration JPA / Hibernate / SQLite
+  ============================================================================
+  SQLite est une base "embarquée" : elle tient dans un seul fichier et ne
+  demande aucun serveur à installer ni à démarrer (contrairement à MySQL).
+
+  Le fichier est créé automatiquement au premier lancement :
+      « wattplan.db », dans le dossier de travail de l'application
+      (dans IntelliJ : wattplan-rest/wattplan.db).
+
+  Si les tables n'existent pas, Hibernate les crée grâce à hbm2ddl.auto=update ;
+  si elles sont vides, la classe DonneesDemo insère le jeu de test
+  (3 foyers, 13 appareils, 3 sources, 6 coupures).
+
+  Pour repartir de zéro : arrêter l'application et supprimer le fichier .db.
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             version="3.0">
+
+    <persistence-unit name="WattPlanPU">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Entités JPA du module commun -->
+        <class>tn.wattplan.commun.Foyer</class>
+        <class>tn.wattplan.commun.Appareil</class>
+        <class>tn.wattplan.commun.SourceSecours</class>
+        <class>tn.wattplan.commun.JournalCoupure</class>
+
+        <properties>
+            <!-- Connexion SQLite : un fichier, aucun utilisateur ni mot de passe -->
+            <property name="jakarta.persistence.jdbc.driver"
+                      value="org.sqlite.JDBC"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:sqlite:wattplan.db"/>
+
+            <!-- Hibernate -->
+            <property name="hibernate.dialect"
+                      value="org.hibernate.community.dialect.SQLiteDialect"/>
+            <!-- update : crée les tables si elles n'existent pas -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <!-- true : affiche les requêtes SQL dans la console -->
+            <property name="hibernate.show_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>
